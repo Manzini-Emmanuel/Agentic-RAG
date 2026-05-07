@@ -1,0 +1,69 @@
+import logging
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, parsers
+from apps.documents.serializers import DocumentUploadSerializer, DocumentSerializer
+from apps.documents.models import Document
+from apps.core.models import SME
+from agent.rag.ingestion import ingest_document
+
+logger = logging.getLogger(__name__)
+
+class DocumentUploadView(APIView):
+    """
+    POST /api/upload
+    Receives file, parses it, chunks it, and ingests into Chroma vector database.
+    """
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser]
+
+    def post(self, request, *args, **kwargs):
+        serializer = DocumentUploadSerializer(data=request.data)
+        
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
+        uploaded_file = serializer.validated_data['file']
+        sme_instance = serializer.validated_data['sme_id']
+        doc_type = serializer.validated_data['doc_type']
+        
+        try:
+            # 1. Create Document model instance without vector IDs initially
+            document = Document.objects.create(
+                sme=sme_instance,
+                filename=uploaded_file.name,
+                doc_type=doc_type,
+            )
+            
+            # 2. Extract, chunk, and embed into Vector DB
+            # Use original file pointer
+            vector_ids = ingest_document(uploaded_file, document)
+            
+            # 3. Save vector ids
+            document.vector_ids = vector_ids
+            document.save()
+            
+            # Return success
+            response_serializer = DocumentSerializer(document)
+            return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(f"Error during document processing: {str(e)}")
+            # Cleanup document if vector ingestion fails
+            if 'document' in locals() and document.id:
+                document.delete()
+            return Response({"error": f"Failed to process document: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class DocumentListView(APIView):
+    """
+    GET /api/documents/?sme_id=xxx
+    DELETE /api/documents/<id> (Not implemented yet)
+    """
+    
+    def get(self, request, *args, **kwargs):
+        sme_id = request.query_params.get('sme_id')
+        if not sme_id:
+            return Response({"error": "sme_id parameter is required"}, status=status.HTTP_400_BAD_REQUEST)
+        
+        documents = Document.objects.filter(sme_id=sme_id)
+        serializer = DocumentSerializer(documents, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)

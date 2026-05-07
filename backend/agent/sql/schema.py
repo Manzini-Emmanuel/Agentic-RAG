@@ -1,0 +1,56 @@
+import logging
+from sqlalchemy import create_engine, inspect
+from django.conf import settings
+
+logger = logging.getLogger(__name__)
+
+# Use the DEMO_DB_URL setting directly
+_engine = None
+
+def get_engine():
+    global _engine
+    if not _engine:
+        _engine = create_engine(settings.DEMO_DB_URL)
+    return _engine
+
+def introspect_schema():
+    """
+    Introspects the connected PostgreSQL schema and returns a summarized markdown representation.
+    Extracts tables, columns, and foreign key relationships.
+    """
+    engine = get_engine()
+    inspector = inspect(engine)
+    
+    schema_text = []
+    
+    # We generally inspect the default "public" schema for PostgreSQL
+    schema_name = "public"
+    
+    try:
+        tables = inspector.get_table_names(schema=schema_name)
+    except Exception as e:
+        logger.error(f"Failed to introspect schema: {e}")
+        return "Schema unavailable."
+
+    for table in tables:
+        schema_text.append(f"Table: {table}")
+        
+        # Columns
+        columns = inspector.get_columns(table, schema=schema_name)
+        col_list = []
+        for col in columns:
+            col_list.append(f"{col['name']} ({str(col['type'])})")
+        
+        schema_text.append(f"Columns: {', '.join(col_list)}")
+        
+        # Foreign Keys
+        fks = inspector.get_foreign_keys(table, schema=schema_name)
+        for fk in fks:
+            source_col = fk['constrained_columns'][0] # usually single
+            target_table = fk['referred_table']
+            target_col = fk['referred_columns'][0]
+            schema_text.append(f"Foreign Key: {source_col} -> {target_table}.{target_col}")
+            
+        schema_text.append("") # padding
+        
+    return "\n".join(schema_text)
