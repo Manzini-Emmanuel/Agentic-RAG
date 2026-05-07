@@ -26,3 +26,7 @@ Thumbs.db
 
 # Project specific
 chroma_db/
+*.sqlite3
+history/
+logs/
+downloads/
