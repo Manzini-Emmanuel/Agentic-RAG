@@ -11,8 +11,8 @@ def classify_intent(query: str) -> str:
     query_lower = query.lower()
     
     # 1. Simple heuristic rule-based fast path (optional, but requested in spec)
-    rag_keywords = ['document', 'policy', 'report', 'invoice', 'manual', 'guideline']
-    sql_keywords = ['total', 'sales', 'revenue', 'how many', 'count', 'average', 'profit', 'database']
+    rag_keywords = ['document', 'policy', 'report', 'invoice', 'manual', 'guideline', 'about', 'who is', 'location']
+    sql_keywords = ['total', 'sales', 'revenue', 'how many', 'count', 'average', 'profit', 'database', 'top', 'best', 'performing', 'list', 'inventory', 'stock']
     
     has_rag = any(kw in query_lower for kw in rag_keywords)
     has_sql = any(kw in query_lower for kw in sql_keywords)

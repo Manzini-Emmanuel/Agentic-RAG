@@ -23,8 +23,9 @@ def introspect_schema():
     
     schema_text = []
     
-    # We generally inspect the default "public" schema for PostgreSQL
-    schema_name = "public"
+    # SQLite does not use schema names like "public"
+    is_sqlite = engine.url.drivername == 'sqlite'
+    schema_name = None if is_sqlite else "public"
     
     try:
         tables = inspector.get_table_names(schema=schema_name)

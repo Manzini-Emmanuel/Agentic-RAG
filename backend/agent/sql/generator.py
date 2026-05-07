@@ -25,26 +25,29 @@ def get_llm():
 
         # DeepSeek-R1 and some local models put output in 'reasoning_content'.
         # We wrap the LLM to ensure LangChain sees this as 'content'.
-        def _merge_reasoning_middleware(llm_instance):
+        def _deepseek_middleware(llm_instance):
             original_invoke = llm_instance.invoke
             
             def new_invoke(input, *args, **kwargs):
                 response = original_invoke(input, *args, **kwargs)
-                # Check for 'reasoning_content' in additional_kwargs or response metadata
+                # Extract reasoning from common local model fields
                 reasoning = response.additional_kwargs.get("reasoning_content") or \
                            (getattr(response, 'response_metadata', {}) or {}).get("reasoning_content")
                 
-                if reasoning and not response.content:
-                    response.content = reasoning
-                elif reasoning and response.content:
-                    response.content = f"{reasoning}\n\n{response.content}"
+                if reasoning:
+                    # We MUST provide this to 'content' so the Agent loop can see tool calls.
+                    # We wrap it in a marker so we can strip it for the final UI output.
+                    thought_block = f"<agent_thought>\n{reasoning}\n</agent_thought>"
+                    if not response.content:
+                        response.content = thought_block
+                    else:
+                        response.content = f"{thought_block}\n\n{response.content}"
                 return response
                 
-            # Use object.__setattr__ to bypass Pydantic's strict field checking
             object.__setattr__(llm_instance, 'invoke', new_invoke)
             return llm_instance
 
-        return _merge_reasoning_middleware(llm)
+        return _deepseek_middleware(llm)
 
     return ChatAnthropic(
         temperature=0, 

@@ -49,13 +49,20 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
             "messages": [HumanMessage(content=user_query)]
         })
         
-        # Extract the final AI message
+        # Extract the final AI message (avoiding ToolMessages)
+        from langchain_core.messages import AIMessage
         messages = result.get("messages", [])
         answer = "I'm sorry, I couldn't formulate an answer."
+        
         for msg in reversed(messages):
-            if hasattr(msg, 'content') and msg.content and not hasattr(msg, 'tool_calls'):
+            # Only take the content if it's an AI Assistant message and NOT a tool call
+            if isinstance(msg, AIMessage) and msg.content and not msg.tool_calls:
                 answer = msg.content
                 break
+        
+        # Clean up the output: Strip internal reasoning tags for the UI
+        import re
+        answer = re.sub(r'<agent_thought>.*?</agent_thought>', '', answer, flags=re.DOTALL).strip()
         
         # Check if the clarify tool was invoked
         if "CLARIFICATION_REQUIRED:" in answer:
