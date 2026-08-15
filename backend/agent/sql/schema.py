@@ -6,6 +6,7 @@ logger = logging.getLogger(__name__)
 
 # Use the DEMO_DB_URL setting directly
 _engine = None
+_cached_schema = None
 
 def get_engine():
     global _engine
@@ -13,11 +14,16 @@ def get_engine():
         _engine = create_engine(settings.DEMO_DB_URL)
     return _engine
 
-def introspect_schema():
+def introspect_schema(force_refresh=False):
     """
     Introspects the connected PostgreSQL schema and returns a summarized markdown representation.
     Extracts tables, columns, and foreign key relationships.
+    Caches the schema in memory to avoid redundant database calls.
     """
+    global _cached_schema
+    if _cached_schema and not force_refresh:
+        return _cached_schema
+
     engine = get_engine()
     inspector = inspect(engine)
     
@@ -34,6 +40,7 @@ def introspect_schema():
         return "Schema unavailable."
 
     for table in tables:
+
         schema_text.append(f"Table: {table}")
         
         # Columns
@@ -54,4 +61,6 @@ def introspect_schema():
             
         schema_text.append("") # padding
         
-    return "\n".join(schema_text)
+    _cached_schema = "\n".join(schema_text)
+    return _cached_schema
+

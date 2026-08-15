@@ -37,6 +37,8 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
     Returns structured output format.
     """
     start_time = time.time()
+    sql_generated = None
+    sources = None
     
     # 1. Intent Classification
     intent = classify_intent(user_query)
@@ -50,7 +52,7 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
         })
         
         # Extract the final AI message (avoiding ToolMessages)
-        from langchain_core.messages import AIMessage
+        from langchain_core.messages import AIMessage, ToolMessage
         messages = result.get("messages", [])
         answer = "I'm sorry, I couldn't formulate an answer."
         
@@ -59,6 +61,25 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
             if isinstance(msg, AIMessage) and msg.content and not msg.tool_calls:
                 answer = msg.content
                 break
+        
+        # Extract tool executions from the trace to retrieve SQL and search sources
+        for msg in messages:
+            if isinstance(msg, ToolMessage):
+                if msg.name == "sql_query":
+                    content = msg.content
+                    if "Raw SQL executed: " in content:
+                        parts = content.split("\n\nResult JSON:")
+                        if parts:
+                            sql_generated = parts[0].replace("Raw SQL executed: ", "").strip()
+                elif msg.name == "rag_search":
+                    import re
+                    filenames = re.findall(r'--- Document \d+ \((.*?)\) ---', msg.content)
+                    if filenames:
+                        if sources is None:
+                            sources = []
+                        for filename in filenames:
+                            if filename not in sources:
+                                sources.append(filename)
         
         # Clean up the output: Strip internal reasoning tags for the UI
         import re
@@ -78,9 +99,10 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
     return {
         "answer": answer,
         "intent": intent,
-        "sql_generated": None,
-        "sources": None,
+        "sql_generated": sql_generated,
+        "sources": sources,
         "confidence": 0.95,
         "latency_ms": latency,
         "follow_up": "Would you like to analyze this further?"
     }
+

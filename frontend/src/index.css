@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+@theme {
+  --color-perplexity-bg: #191A1A;
+  --color-perplexity-sidebar: #202222;
+  --color-perplexity-border: #2D2F2F;
+  --color-perplexity-hover: #2B2D2D;
+}
+
+@layer base {
+  body {
+    @apply bg-[var(--color-perplexity-bg)] text-white font-sans antialiased overflow-hidden;
+    color-scheme: dark;
+  }
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
 @layer utilities {
   @keyframes fadeInUp {
     from {

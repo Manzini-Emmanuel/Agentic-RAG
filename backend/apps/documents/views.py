@@ -5,7 +5,7 @@ from rest_framework import status, parsers
 from apps.documents.serializers import DocumentUploadSerializer, DocumentSerializer
 from apps.documents.models import Document
 from apps.core.models import SME
-from agent.rag.ingestion import ingest_document
+from agent.rag.ingestion import ingest_document, delete_document_vectors
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +56,6 @@ class DocumentUploadView(APIView):
 class DocumentListView(APIView):
     """
     GET /api/documents/?sme_id=xxx
-    DELETE /api/documents/<id> (Not implemented yet)
     """
     
     def get(self, request, *args, **kwargs):
@@ -67,3 +66,28 @@ class DocumentListView(APIView):
         documents = Document.objects.filter(sme_id=sme_id)
         serializer = DocumentSerializer(documents, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+class DocumentDetailView(APIView):
+    """
+    DELETE /api/documents/<uuid:pk>/
+    Deletes the document instance and removes its corresponding vectors from Chroma vector database.
+    """
+    def delete(self, request, pk, *args, **kwargs):
+        try:
+            document = Document.objects.get(id=pk)
+        except Document.DoesNotExist:
+            return Response({"error": "Document not found."}, status=status.HTTP_404_NOT_FOUND)
+            
+        try:
+            # 1. Delete associated vectors from Chroma if they exist
+            if document.vector_ids:
+                delete_document_vectors(document.vector_ids)
+                
+            # 2. Delete the Document record from Django DB
+            document.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+            
+        except Exception as e:
+            logger.error(f"Error during document deletion: {str(e)}")
+            return Response({"error": f"Failed to delete document: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+

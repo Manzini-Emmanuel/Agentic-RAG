@@ -6,7 +6,7 @@ import pandas as pd
 from django.conf import settings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
+from .embeddings import get_embeddings_model
 
 def extract_text_from_file(file_obj, filename):
     """
@@ -65,10 +65,7 @@ def ingest_document(file_obj, document_instance):
     )
     
     # 3. Vector Store initialization
-    embeddings = HuggingFaceEmbeddings(
-        model_name=settings.EMBEDDING_MODEL,
-        model_kwargs={'device': settings.EMBEDDING_DEVICE}
-    )
+    embeddings = get_embeddings_model()
     vectorstore = Chroma(
         persist_directory=str(settings.CHROMA_PERSIST_DIR),
         embedding_function=embeddings,
@@ -80,3 +77,21 @@ def ingest_document(file_obj, document_instance):
     vector_ids = vectorstore.add_documents(documents=chunks)
     
     return vector_ids
+
+def delete_document_vectors(vector_ids):
+    """
+    Deletes the specified vector IDs from Chroma to clean up vector store.
+    """
+    if not vector_ids:
+        return
+    embeddings = get_embeddings_model()
+    vectorstore = Chroma(
+        persist_directory=str(settings.CHROMA_PERSIST_DIR),
+        embedding_function=embeddings,
+        collection_name="sme_documents"
+    )
+    try:
+        vectorstore.delete(ids=vector_ids)
+    except Exception as e:
+        raise RuntimeError(f"Failed to delete vectors from Chroma: {e}")
+
