@@ -1,15 +1,30 @@
 import React, { useState, useRef, useEffect } from "react";
 import MessageBubble from "./MessageBubble";
-import DocumentUpload from "./DocumentUpload";
 import apiClient from "../api/client";
 
-const ChatWindow = () => {
+const ChatWindow = ({ sessionId, onSessionCreated }) => {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState("");
   const [isThinking, setIsThinking] = useState(false);
-  const [showUpload, setShowUpload] = useState(false);
   const [smeId] = useState("00000000-0000-0000-0000-000000000000"); // Mock SME ID
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (sessionId) {
+        fetchSessionMessages();
+    } else {
+        setMessages([]);
+    }
+  }, [sessionId]);
+
+  const fetchSessionMessages = async () => {
+      try {
+          const response = await apiClient.get(`chat/sessions/${sessionId}/`);
+          setMessages(response.data.messages || []);
+      } catch (error) {
+          console.error("Failed to fetch messages", error);
+      }
+  };
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -27,39 +42,47 @@ const ChatWindow = () => {
     setIsThinking(true);
 
     try {
-      const response = await apiClient.post("query/", {
+      let currentSessionId = sessionId;
+      
+      // If no session exists, create one first
+      if (!currentSessionId) {
+          const sessionRes = await apiClient.post("chat/sessions/", {
+              title: userMessage.content.substring(0, 50),
+              sme_id: smeId
+          });
+          currentSessionId = sessionRes.data.id;
+          if (onSessionCreated) onSessionCreated(currentSessionId);
+      }
+
+      // Send the message
+      const response = await apiClient.post(`chat/sessions/${currentSessionId}/message/`, {
         query: userMessage.content,
-        sme_id: smeId,
       });
 
       const {
-        answer,
-        intent,
-        sql_generated,
-        confidence,
-        latency_ms,
-        follow_up,
+        assistant_message,
+        result
       } = response.data;
 
       const agentMessage = {
-        id: Date.now() + 1,
-        role: "agent",
-        content: answer || "I couldn't generate a response.",
+        id: assistant_message.id,
+        role: "assistant",
+        content: assistant_message.content || "I couldn't generate a response.",
         metadata: {
-          intent,
-          sql_generated,
-          confidence,
-          latency_ms,
-          follow_up,
+          intent: result.intent,
+          sql_generated: result.sql_generated,
+          confidence: result.confidence,
+          latency_ms: result.latency_ms,
         },
       };
       setMessages((prev) => [...prev, agentMessage]);
+
     } catch (error) {
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
-          role: "agent",
+          role: "assistant",
           content:
             error.response?.data?.error ||
             "Connection error. Ensure the backend is running.",
@@ -111,21 +134,6 @@ const ChatWindow = () => {
       {/* Input Bar Area */}
       <div className={`absolute left-0 right-0 px-4 transition-all duration-500 ease-in-out ${hasMessages ? 'bottom-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A] to-transparent pt-10 pb-6' : 'bottom-1/2 translate-y-1/2'}`}>
         <div className="max-w-3xl mx-auto">
-          {/* Document Upload Modal / Dropdown */}
-          {showUpload && (
-            <div className="absolute bottom-full mb-4 left-0 w-full z-50">
-               <div className="bg-[#202222] border border-[#2D2F2F] rounded-2xl shadow-2xl p-2 relative">
-                  <button 
-                    onClick={() => setShowUpload(false)}
-                    className="absolute top-4 right-4 text-white/50 hover:text-white z-10"
-                  >
-                    ✕
-                  </button>
-                  <DocumentUpload />
-               </div>
-            </div>
-          )}
-
           <form 
             onSubmit={handleSubmit} 
             className="w-full bg-[#202222] border border-[#2D2F2F] focus-within:border-[#3D3F3F] rounded-[24px] shadow-lg transition-all"
@@ -149,16 +157,6 @@ const ChatWindow = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
                     Focus
-                  </button>
-                  <button 
-                    type="button" 
-                    onClick={() => setShowUpload(!showUpload)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-colors text-sm font-medium ${showUpload ? 'bg-white/10 text-white' : 'hover:bg-white/5 text-white/60 hover:text-white'}`}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                    </svg>
-                    Attach
                   </button>
                 </div>
                 

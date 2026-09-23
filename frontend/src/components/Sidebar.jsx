@@ -1,6 +1,6 @@
 import React from "react";
 
-const Sidebar = () => {
+const Sidebar = ({ sessions = [], currentSessionId, onSelectSession, onNewSession }) => {
   return (
     <div className="w-[260px] h-screen bg-[#202222] border-r border-[#2D2F2F] flex flex-col p-4 flex-shrink-0">
       {/* Brand */}
@@ -12,7 +12,10 @@ const Sidebar = () => {
       </div>
 
       {/* New Thread Button */}
-      <button className="flex items-center justify-between w-full px-4 py-3 bg-white/5 hover:bg-white/10 rounded-full border border-white/10 transition-colors mb-6 group">
+      <button 
+        onClick={onNewSession}
+        className="flex items-center justify-between w-full px-4 py-3 bg-white/5 hover:bg-white/10 rounded-full border border-white/10 transition-colors mb-6 group"
+      >
         <span className="text-sm font-medium">New Thread</span>
         <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
           <span className="text-xs border border-white/20 px-1.5 py-0.5 rounded text-white/70">Ctrl</span>
@@ -20,26 +23,33 @@ const Sidebar = () => {
         </div>
       </button>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 space-y-1">
-        <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#2B2D2D] text-white">
-          <svg className="w-5 h-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-          <span className="text-sm font-medium">Home</span>
-        </a>
-        <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:bg-[#2B2D2D] hover:text-white transition-colors">
-          <svg className="w-5 h-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-          </svg>
-          <span className="text-sm font-medium">Library</span>
-        </a>
-        <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:bg-[#2B2D2D] hover:text-white transition-colors">
-          <svg className="w-5 h-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <span className="text-sm font-medium">Discover</span>
-        </a>
+      {/* Navigation Links / Chat History */}
+      <nav className="flex-1 space-y-1 overflow-y-auto no-scrollbar">
+        <div className="px-3 py-2 text-xs font-semibold text-white/40 uppercase tracking-wider">
+            Recent Chats
+        </div>
+        {sessions.length === 0 ? (
+            <div className="px-3 py-2 text-sm text-white/40">No recent chats</div>
+        ) : (
+            sessions.map((session) => (
+                <button 
+                    key={session.id}
+                    onClick={() => onSelectSession(session.id)}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg w-full text-left transition-colors ${
+                        currentSessionId === session.id 
+                            ? 'bg-[#2B2D2D] text-white' 
+                            : 'text-white/60 hover:bg-[#2B2D2D] hover:text-white'
+                    }`}
+                >
+                    <svg className="w-4 h-4 opacity-70 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                    </svg>
+                    <span className="text-sm font-medium truncate">
+                        {session.title || 'Untitled Chat'}
+                    </span>
+                </button>
+            ))
+        )}
       </nav>
 
       {/* User Area */}

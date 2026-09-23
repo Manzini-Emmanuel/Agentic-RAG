@@ -2,6 +2,7 @@ import logging
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, parsers
+from rest_framework.permissions import IsAdminUser
 from apps.documents.serializers import DocumentUploadSerializer, DocumentSerializer
 from apps.documents.models import Document
 from apps.core.models import SME
@@ -14,6 +15,7 @@ class DocumentUploadView(APIView):
     POST /api/upload
     Receives file, parses it, chunks it, and ingests into Chroma vector database.
     """
+    permission_classes = [IsAdminUser]
     parser_classes = [parsers.MultiPartParser, parsers.FormParser]
 
     def post(self, request, *args, **kwargs):
@@ -57,6 +59,7 @@ class DocumentListView(APIView):
     """
     GET /api/documents/?sme_id=xxx
     """
+    permission_classes = [IsAdminUser]
     
     def get(self, request, *args, **kwargs):
         sme_id = request.query_params.get('sme_id')
@@ -72,6 +75,8 @@ class DocumentDetailView(APIView):
     DELETE /api/documents/<uuid:pk>/
     Deletes the document instance and removes its corresponding vectors from Chroma vector database.
     """
+    permission_classes = [IsAdminUser]
+
     def delete(self, request, pk, *args, **kwargs):
         try:
             document = Document.objects.get(id=pk)
@@ -91,3 +96,14 @@ class DocumentDetailView(APIView):
             logger.error(f"Error during document deletion: {str(e)}")
             return Response({"error": f"Failed to delete document: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+class AdminDocumentListView(APIView):
+    """
+    GET /api/documents/all/
+    Returns all documents in the system for the Admin Dashboard.
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request, *args, **kwargs):
+        documents = Document.objects.all().order_by('-created_at')
+        serializer = DocumentSerializer(documents, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
