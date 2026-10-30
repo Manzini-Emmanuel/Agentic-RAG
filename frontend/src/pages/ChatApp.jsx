@@ -56,16 +56,22 @@ function ChatApp() {
             </svg>
           </button>
           
-          <div className="pointer-events-auto flex items-center space-x-4">
-            {user?.is_staff && (
-                <a href="/ingestion" className="text-sm font-medium hover:text-purple-400 transition-colors">
-                    Admin Ingestion
+          <div className="pointer-events-auto flex items-center space-x-3">
+            {(user?.is_staff || user?.is_superuser || user?.role === 'admin' || user?.role === 'manager') && (
+                <a 
+                    href="/admin/users" 
+                    className="px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5"
+                >
+                    Admin Console
                 </a>
             )}
-            <span className="text-sm text-white/70">{user?.username}</span>
+            <span className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white/80 capitalize">
+                {user?.role || (user?.is_superuser ? 'Admin' : (user?.is_staff ? 'Manager' : 'Staff'))}
+            </span>
+            <span className="text-sm text-white/90 font-medium">{user?.username}</span>
             <button 
                 onClick={logout}
-                className="px-4 py-2 bg-white/10 hover:bg-white/20 text-sm font-medium rounded-full transition-colors backdrop-blur-sm border border-white/5"
+                className="px-4 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-medium rounded-full transition-colors backdrop-blur-sm border border-white/5 cursor-pointer"
             >
                 Sign Out
             </button>

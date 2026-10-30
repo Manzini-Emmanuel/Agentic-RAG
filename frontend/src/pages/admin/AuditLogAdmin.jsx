@@ -1,91 +1,217 @@
-import React, { useState } from 'react';
-import { Search, Filter, ShieldAlert, Clock, Terminal } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Search, ShieldAlert, Clock, Terminal, RefreshCw, AlertCircle, Database, FileUp, MessageSquare } from 'lucide-react';
+import apiClient from '../../api/client';
+
+const intentBadgeStyle = {
+    sql: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+    rag: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+    hybrid: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    clarify: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+};
+
+const statusStyle = {
+    Success: 'bg-green-500/10 text-green-400 border-green-500/20',
+    Warning: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+    Error: 'bg-red-500/10 text-red-400 border-red-500/20',
+};
+
+const ActionIcon = ({ action }) => {
+    if (action === 'Document Upload') return <FileUp size={14} className="text-emerald-400 flex-shrink-0" />;
+    if (action.startsWith('Agent Query')) return <MessageSquare size={14} className="text-blue-400 flex-shrink-0" />;
+    return <Database size={14} className="text-gray-400 flex-shrink-0" />;
+};
 
 const AuditLogAdmin = () => {
-    const [logs] = useState([
-        { id: 1, action: 'User Login', user: 'admin@smerag.com', resource: 'Authentication', ip: '192.168.1.1', timestamp: '2023-11-20 10:45:12', status: 'Success' },
-        { id: 2, action: 'Document Upload', user: 'alice.smith@company.com', resource: 'Q3_Financial_Report.pdf', ip: '192.168.1.45', timestamp: '2023-11-20 10:40:05', status: 'Success' },
-        { id: 3, action: 'Failed Login Attempt', user: 'unknown', resource: 'Authentication', ip: '203.0.113.42', timestamp: '2023-11-20 09:15:33', status: 'Warning' },
-        { id: 4, action: 'User Role Update', user: 'admin@smerag.com', resource: 'User: John Doe', ip: '192.168.1.1', timestamp: '2023-11-19 15:22:10', status: 'Success' },
-        { id: 5, action: 'System Error', user: 'system', resource: 'Document Parser', ip: 'localhost', timestamp: '2023-11-19 14:05:00', status: 'Error' },
-        { id: 6, action: 'Document Delete', user: 'admin@smerag.com', resource: 'Old_Draft_v1.docx', ip: '192.168.1.1', timestamp: '2023-11-18 11:30:22', status: 'Success' },
-    ]);
+    const [logs, setLogs] = useState([]);
+    const [filteredLogs, setFilteredLogs] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [search, setSearch] = useState('');
+    const [filterStatus, setFilterStatus] = useState('All');
+    const [lastRefresh, setLastRefresh] = useState(null);
+
+    const fetchLogs = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const resp = await apiClient.get('/core/audit-logs/');
+            setLogs(resp.data);
+            setFilteredLogs(resp.data);
+            setLastRefresh(new Date().toLocaleTimeString());
+        } catch (err) {
+            console.error('Audit log fetch failed:', err);
+            setError('Failed to load audit logs. Ensure the backend is running.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => { fetchLogs(); }, []);
+
+    // Filter when search or status filter changes
+    useEffect(() => {
+        let result = logs;
+        if (filterStatus !== 'All') {
+            result = result.filter(l => l.status === filterStatus);
+        }
+        if (search.trim()) {
+            const q = search.toLowerCase();
+            result = result.filter(l =>
+                l.action.toLowerCase().includes(q) ||
+                l.user.toLowerCase().includes(q) ||
+                l.resource.toLowerCase().includes(q) ||
+                (l.intent && l.intent.toLowerCase().includes(q))
+            );
+        }
+        setFilteredLogs(result);
+    }, [search, filterStatus, logs]);
+
+    const statuses = ['All', 'Success', 'Warning', 'Error'];
+    const counts = {
+        All: logs.length,
+        Success: logs.filter(l => l.status === 'Success').length,
+        Warning: logs.filter(l => l.status === 'Warning').length,
+        Error: logs.filter(l => l.status === 'Error').length,
+    };
 
     return (
         <div className="space-y-6">
+            {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
                         <ShieldAlert className="text-indigo-500" size={32} />
                         Audit Log
                     </h1>
-                    <p className="text-gray-400 mt-1">Track all system activities, security events, and user actions.</p>
+                    <p className="text-gray-400 mt-1">
+                        Real system events — query executions and document uploads.
+                    </p>
                 </div>
-                
-                <div className="flex gap-3 w-full sm:w-auto">
-                    <div className="relative flex-1 sm:w-64">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <Search size={16} className="text-gray-500" />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Search logs..."
-                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder-gray-500"
-                        />
+                <button
+                    onClick={fetchLogs}
+                    className="flex items-center gap-2 px-4 py-2 bg-[#1A1A1A] border border-[#2A2A2A] text-gray-300 hover:text-white rounded-xl transition-colors text-sm"
+                >
+                    <RefreshCw size={14} />
+                    Refresh
+                    {lastRefresh && <span className="text-gray-600 text-xs ml-1">({lastRefresh})</span>}
+                </button>
+            </div>
+
+            {/* Status filter tabs + search */}
+            <div className="flex flex-col sm:flex-row gap-3">
+                {/* Status tabs */}
+                <div className="flex gap-1 bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-1">
+                    {statuses.map(s => (
+                        <button
+                            key={s}
+                            onClick={() => setFilterStatus(s)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                                filterStatus === s
+                                    ? 'bg-indigo-600 text-white shadow'
+                                    : 'text-gray-400 hover:text-white'
+                            }`}
+                        >
+                            {s} <span className="opacity-60 ml-1">({counts[s]})</span>
+                        </button>
+                    ))}
+                </div>
+                {/* Search */}
+                <div className="relative flex-1">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Search size={15} className="text-gray-500" />
                     </div>
-                    <button className="bg-[#1A1A1A] border border-[#2A2A2A] text-gray-300 hover:text-white px-4 py-2 rounded-xl flex items-center gap-2 transition-colors">
-                        <Filter size={16} />
-                        <span className="hidden sm:inline">Filter</span>
-                    </button>
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        placeholder="Search by action, user, resource, or intent…"
+                        className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder-gray-500 text-sm"
+                    />
                 </div>
             </div>
 
-            <div className="bg-[#1A1A1A] rounded-2xl border border-[#2A2A2A] overflow-hidden shadow-xl">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm text-gray-300 font-mono">
-                        <thead className="bg-[#222222] text-gray-400 text-xs uppercase font-sans font-semibold">
-                            <tr>
-                                <th className="px-6 py-4">Timestamp</th>
-                                <th className="px-6 py-4">Action</th>
-                                <th className="px-6 py-4">User</th>
-                                <th className="px-6 py-4">Resource</th>
-                                <th className="px-6 py-4">IP Address</th>
-                                <th className="px-6 py-4 text-right">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#2A2A2A]">
-                            {logs.map((log) => (
-                                <tr key={log.id} className="hover:bg-[#222222] transition-colors">
-                                    <td className="px-6 py-4 whitespace-nowrap text-gray-500 flex items-center gap-2">
-                                        <Clock size={14} />
-                                        {log.timestamp}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-gray-200">{log.action}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-indigo-400">{log.user}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-gray-400 truncate max-w-xs">{log.resource}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-gray-500">{log.ip}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right">
-                                        <span className={`px-2.5 py-1 rounded text-xs font-medium border ${
-                                            log.status === 'Success' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
-                                            log.status === 'Warning' ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' :
-                                            'bg-red-500/10 text-red-400 border-red-500/20'
-                                        }`}>
-                                            {log.status}
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-                <div className="px-6 py-3 border-t border-[#2A2A2A] bg-[#161616] flex items-center justify-between text-xs text-gray-500">
-                    <div className="flex items-center gap-2">
-                        <Terminal size={14} />
-                        <span>System is actively logging events.</span>
+            {/* Content */}
+            {loading ? (
+                <div className="flex items-center justify-center h-48">
+                    <div className="flex flex-col items-center gap-3">
+                        <RefreshCw size={28} className="text-indigo-400 animate-spin" />
+                        <span className="text-gray-400 text-sm">Loading audit events…</span>
                     </div>
-                    <button className="text-indigo-400 hover:text-indigo-300 font-medium">Export Logs</button>
                 </div>
-            </div>
+            ) : error ? (
+                <div className="flex items-center justify-center h-48">
+                    <div className="flex flex-col items-center gap-3 text-center">
+                        <AlertCircle size={28} className="text-red-400" />
+                        <span className="text-red-400 text-sm">{error}</span>
+                        <button onClick={fetchLogs} className="mt-2 px-4 py-2 bg-[#2A2A2A] text-gray-300 rounded-xl hover:bg-[#333] transition-colors text-sm">Retry</button>
+                    </div>
+                </div>
+            ) : (
+                <div className="bg-[#1A1A1A] rounded-2xl border border-[#2A2A2A] overflow-hidden shadow-xl">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm text-gray-300 font-mono">
+                            <thead className="bg-[#222222] text-gray-400 text-xs uppercase font-sans font-semibold">
+                                <tr>
+                                    <th className="px-5 py-4">Timestamp</th>
+                                    <th className="px-5 py-4">Action</th>
+                                    <th className="px-5 py-4">Tenant / User</th>
+                                    <th className="px-5 py-4">Resource / Query</th>
+                                    <th className="px-5 py-4">Latency</th>
+                                    <th className="px-5 py-4 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#2A2A2A]">
+                                {filteredLogs.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={6} className="px-5 py-12 text-center text-gray-500 font-sans">
+                                            No events match your filters.
+                                        </td>
+                                    </tr>
+                                ) : filteredLogs.map((log) => (
+                                    <tr key={log.id} className="hover:bg-[#222222] transition-colors">
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-500 text-xs flex items-center gap-1.5">
+                                            <Clock size={12} />
+                                            {log.timestamp}
+                                        </td>
+                                        <td className="px-5 py-3.5 whitespace-nowrap">
+                                            <div className="flex items-center gap-2 font-sans">
+                                                <ActionIcon action={log.action} />
+                                                <span className="text-gray-200 text-xs">{log.action}</span>
+                                                {log.intent && (
+                                                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium border font-sans ${intentBadgeStyle[log.intent] || ''}`}>
+                                                        {log.intent.toUpperCase()}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-indigo-400 text-xs font-sans">{log.user}</td>
+                                        <td className="px-5 py-3.5 text-gray-400 text-xs max-w-xs truncate font-sans" title={log.resource}>
+                                            {log.resource}
+                                        </td>
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-500 text-xs">
+                                            {log.latency_ms !== null && log.latency_ms !== undefined
+                                                ? `${log.latency_ms.toLocaleString()}ms`
+                                                : '—'}
+                                        </td>
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-right">
+                                            <span className={`px-2.5 py-1 rounded text-[10px] font-medium border font-sans ${statusStyle[log.status] || ''}`}>
+                                                {log.status}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="px-5 py-3 border-t border-[#2A2A2A] bg-[#161616] flex items-center justify-between text-xs text-gray-500 font-sans">
+                        <div className="flex items-center gap-2">
+                            <Terminal size={13} />
+                            <span>Showing {filteredLogs.length} of {logs.length} events.</span>
+                        </div>
+                        <span className="text-gray-600">Real-time from QueryLog &amp; Document models</span>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

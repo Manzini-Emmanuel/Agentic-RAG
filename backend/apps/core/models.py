@@ -43,3 +43,27 @@ class QueryLog(models.Model):
 
     def __str__(self):
         return f"Query {self.id} ({self.intent}) - {self.sme.name}"
+
+class EvaluationRun(models.Model):
+    """Stores benchmark evaluation results using the Atlan / Ragas RAG Triad framework."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    model_name = models.CharField(max_length=100)
+    provider = models.CharField(max_length=50)
+
+    # RAG Triad Core Metrics (0.0% to 100.0%)
+    faithfulness = models.FloatField(default=0.0)
+    context_relevance = models.FloatField(default=0.0)
+    answer_relevance = models.FloatField(default=0.0)
+
+    # Complementary Agentic Metrics
+    intent_accuracy = models.FloatField(default=0.0)
+    sql_accuracy = models.FloatField(default=0.0)
+    overall_score = models.FloatField(default=0.0)
+
+    avg_latency_ms = models.IntegerField(default=0)
+    test_cases_count = models.IntegerField(default=0)
+    results = models.JSONField(default=list)  # Detailed per-test-case metrics
+
+    def __str__(self):
+        return f"Eval Run {self.id} ({self.model_name}) - Score: {self.overall_score:.1f}%"

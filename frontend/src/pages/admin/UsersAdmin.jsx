@@ -1,96 +1,230 @@
 import React, { useState, useEffect } from 'react';
-import { Search, UserPlus, Shield, User, MoreVertical, Edit2, Trash2 } from 'lucide-react';
+import { 
+    Search, 
+    Shield, 
+    User, 
+    CheckCircle, 
+    XCircle, 
+    Trash2, 
+    Clock, 
+    ChevronDown, 
+    Check, 
+    AlertTriangle 
+} from 'lucide-react';
 import apiClient from '../../api/client';
 
 const UsersAdmin = () => {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'pending', 'active', 'inactive'
+    const [actionMessage, setActionMessage] = useState(null);
+
+    const fetchUsers = async () => {
+        try {
+            const response = await apiClient.get('/auth/admin/users/');
+            const formattedUsers = response.data.map(user => {
+                let roleName = 'Staff';
+                if (user.role === 'admin' || user.is_superuser) roleName = 'Administrator';
+                else if (user.role === 'manager' || user.is_staff) roleName = 'Manager';
+                else if (user.role === 'analyst') roleName = 'Analyst';
+                else roleName = 'Staff';
+
+                return {
+                    id: user.id,
+                    username: user.username,
+                    email: user.email,
+                    role: roleName,
+                    rawRole: user.role,
+                    is_active: user.is_active,
+                    status: user.is_active ? 'Active' : 'Pending Approval',
+                    lastLogin: user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never',
+                    dateJoined: user.date_joined ? new Date(user.date_joined).toLocaleDateString() : 'Unknown'
+                };
+            });
+            setUsers(formattedUsers);
+            setLoading(false);
+        } catch (err) {
+            console.error("Failed to fetch users", err);
+            setError("Failed to load users from the server.");
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchUsers = async () => {
-            try {
-                const response = await apiClient.get('/auth/admin/users/');
-                // Map the backend data to the frontend structure
-                const formattedUsers = response.data.map(user => ({
-                    id: user.id,
-                    name: user.username,
-                    email: user.email,
-                    role: user.is_superuser ? 'Administrator' : (user.is_staff ? 'Manager' : 'Staff'),
-                    status: user.is_active ? 'Active' : 'Inactive',
-                    lastLogin: user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'
-                }));
-                setUsers(formattedUsers);
-                setLoading(false);
-            } catch (err) {
-                console.error("Failed to fetch users", err);
-                setError("Failed to load users from the server.");
-                setLoading(false);
-            }
-        };
-
         fetchUsers();
     }, []);
+
+    const showNotification = (msg) => {
+        setActionMessage(msg);
+        setTimeout(() => setActionMessage(null), 4000);
+    };
+
+    const handleApprove = async (userId, username) => {
+        try {
+            await apiClient.patch(`/auth/admin/users/${userId}/`, { is_active: true });
+            setUsers(users.map(u => u.id === userId ? { ...u, is_active: true, status: 'Active' } : u));
+            showNotification(`Approved ${username}! They can now log in.`);
+        } catch (err) {
+            console.error('Approval failed:', err);
+            alert('Failed to approve user. Please try again.');
+        }
+    };
+
+    const handleToggleStatus = async (userId, currentActive, username) => {
+        try {
+            const newStatus = !currentActive;
+            await apiClient.patch(`/auth/admin/users/${userId}/`, { is_active: newStatus });
+            setUsers(users.map(u => u.id === userId ? { 
+                ...u, 
+                is_active: newStatus, 
+                status: newStatus ? 'Active' : 'Inactive' 
+            } : u));
+            showNotification(`${username} is now ${newStatus ? 'Active' : 'Deactivated'}.`);
+        } catch (err) {
+            console.error('Status update failed:', err);
+            alert('Failed to update user status.');
+        }
+    };
+
+    const handleRoleChange = async (userId, newRole, username) => {
+        try {
+            await apiClient.patch(`/auth/admin/users/${userId}/`, { role: newRole });
+            setUsers(users.map(u => u.id === userId ? { ...u, role: newRole } : u));
+            showNotification(`Updated ${username}'s role to ${newRole}.`);
+        } catch (err) {
+            console.error('Role update failed:', err);
+            alert('Failed to update role.');
+        }
+    };
+
+    const handleDelete = async (userId, username) => {
+        if (!window.confirm(`Are you sure you want to delete user "${username}"? This cannot be undone.`)) {
+            return;
+        }
+
+        try {
+            await apiClient.delete(`/auth/admin/users/${userId}/`);
+            setUsers(users.filter(u => u.id !== userId));
+            showNotification(`Deleted user ${username}.`);
+        } catch (err) {
+            console.error('Delete failed:', err);
+            alert(err.response?.data?.detail || 'Failed to delete user.');
+        }
+    };
+
+    const filteredUsers = users.filter(user => {
+        const matchesSearch = 
+            user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            user.role.toLowerCase().includes(searchQuery.toLowerCase());
+
+        if (!matchesSearch) return false;
+
+        if (statusFilter === 'pending') return !user.is_active;
+        if (statusFilter === 'active') return user.is_active;
+        return true;
+    });
+
+    const pendingCount = users.filter(u => !u.is_active).length;
+    const activeCount = users.filter(u => u.is_active).length;
 
     if (loading) return <div className="text-white p-8">Loading users...</div>;
     if (error) return <div className="text-red-400 p-8">{error}</div>;
 
     return (
         <div className="space-y-6">
+            {/* Header & Controls */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">User Management</h1>
-                    <p className="text-gray-400 mt-1">Manage system access, roles, and user accounts.</p>
+                    <h1 className="text-3xl font-bold text-white tracking-tight">User Management & Approvals</h1>
+                    <p className="text-gray-400 mt-1">Review registrations, approve new users, and assign system roles.</p>
                 </div>
                 
-                <div className="flex gap-3 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <div className="relative flex-1 sm:w-64">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <Search size={16} className="text-gray-500" />
                         </div>
                         <input
                             type="text"
-                            placeholder="Search users..."
-                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder-gray-500"
+                            placeholder="Search name, email, role..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder-gray-500 text-sm"
                         />
                     </div>
-                    <button className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl flex items-center gap-2 transition-colors shadow-lg shadow-blue-500/20">
-                        <UserPlus size={16} />
-                        <span className="hidden sm:inline">Add User</span>
-                    </button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-5 flex items-center gap-4">
+            {/* Notification Banner */}
+            {actionMessage && (
+                <div className="p-3 bg-green-500/10 border border-green-500/20 text-green-400 rounded-xl text-sm flex items-center gap-2">
+                    <Check size={16} />
+                    <span>{actionMessage}</span>
+                </div>
+            )}
+
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button
+                    onClick={() => setStatusFilter('all')}
+                    className={`bg-[#1A1A1A] border rounded-xl p-5 flex items-center gap-4 text-left transition-all cursor-pointer ${
+                        statusFilter === 'all' ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-[#2A2A2A] hover:border-gray-700'
+                    }`}
+                >
                     <div className="p-3 bg-blue-500/10 text-blue-400 rounded-lg">
                         <User size={24} />
                     </div>
                     <div>
                         <p className="text-sm text-gray-400">Total Users</p>
-                        <p className="text-2xl font-bold text-white">1,248</p>
+                        <p className="text-2xl font-bold text-white">{users.length}</p>
                     </div>
-                </div>
-                <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-5 flex items-center gap-4">
+                </button>
+
+                <button
+                    onClick={() => setStatusFilter('pending')}
+                    className={`bg-[#1A1A1A] border rounded-xl p-5 flex items-center gap-4 text-left transition-all cursor-pointer ${
+                        statusFilter === 'pending' ? 'border-amber-500 ring-1 ring-amber-500/20' : 'border-[#2A2A2A] hover:border-gray-700'
+                    }`}
+                >
+                    <div className="p-3 bg-amber-500/10 text-amber-400 rounded-lg relative">
+                        <Clock size={24} />
+                        {pendingCount > 0 && (
+                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-500 rounded-full animate-ping" />
+                        )}
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <p className="text-sm text-gray-400">Pending Approvals</p>
+                            {pendingCount > 0 && (
+                                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300">
+                                    Action Required
+                                </span>
+                            )}
+                        </div>
+                        <p className="text-2xl font-bold text-amber-400">{pendingCount}</p>
+                    </div>
+                </button>
+
+                <button
+                    onClick={() => setStatusFilter('active')}
+                    className={`bg-[#1A1A1A] border rounded-xl p-5 flex items-center gap-4 text-left transition-all cursor-pointer ${
+                        statusFilter === 'active' ? 'border-green-500 ring-1 ring-green-500/20' : 'border-[#2A2A2A] hover:border-gray-700'
+                    }`}
+                >
                     <div className="p-3 bg-green-500/10 text-green-400 rounded-lg">
                         <Shield size={24} />
                     </div>
                     <div>
-                        <p className="text-sm text-gray-400">Active Admins</p>
-                        <p className="text-2xl font-bold text-white">12</p>
+                        <p className="text-sm text-gray-400">Active Accounts</p>
+                        <p className="text-2xl font-bold text-white">{activeCount}</p>
                     </div>
-                </div>
-                <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-5 flex items-center gap-4">
-                    <div className="p-3 bg-red-500/10 text-red-400 rounded-lg">
-                        <User size={24} />
-                    </div>
-                    <div>
-                        <p className="text-sm text-gray-400">Inactive Users</p>
-                        <p className="text-2xl font-bold text-white">45</p>
-                    </div>
-                </div>
+                </button>
             </div>
 
+            {/* Users Table */}
             <div className="bg-[#1A1A1A] rounded-2xl border border-[#2A2A2A] overflow-hidden shadow-xl">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm text-gray-300">
@@ -99,54 +233,112 @@ const UsersAdmin = () => {
                                 <th className="px-6 py-4">User</th>
                                 <th className="px-6 py-4">Role</th>
                                 <th className="px-6 py-4">Status</th>
+                                <th className="px-6 py-4">Registered</th>
                                 <th className="px-6 py-4">Last Login</th>
                                 <th className="px-6 py-4 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[#2A2A2A]">
-                            {users.map((user) => (
-                                <tr key={user.id} className="hover:bg-[#222222] transition-colors group">
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="flex items-center gap-3">
-                                            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-white font-bold uppercase">
-                                                {user.name.charAt(0)}
-                                            </div>
-                                            <div>
-                                                <div className="font-medium text-gray-200">{user.name}</div>
-                                                <div className="text-gray-500 text-xs">{user.email}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="flex items-center gap-1.5">
-                                            {user.role === 'Administrator' && <Shield size={14} className="text-blue-400" />}
-                                            <span className="text-gray-300">{user.role}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-medium border ${
-                                            user.status === 'Active' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
-                                            'bg-gray-500/10 text-gray-400 border-gray-500/20'
-                                        }`}>
-                                            {user.status}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-gray-400">{user.lastLogin}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right">
-                                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button className="p-1.5 text-gray-400 hover:text-blue-400 hover:bg-[#2A2A2A] rounded-md transition-colors" title="Edit">
-                                                <Edit2 size={16} />
-                                            </button>
-                                            <button className="p-1.5 text-gray-400 hover:text-red-400 hover:bg-[#2A2A2A] rounded-md transition-colors" title="Delete">
-                                                <Trash2 size={16} />
-                                            </button>
-                                            <button className="p-1.5 text-gray-400 hover:text-gray-200 hover:bg-[#2A2A2A] rounded-md transition-colors" title="More">
-                                                <MoreVertical size={16} />
-                                            </button>
-                                        </div>
+                            {filteredUsers.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6} className="px-6 py-10 text-center text-gray-500">
+                                        No users matching the selected filters.
                                     </td>
                                 </tr>
-                            ))}
+                            ) : (
+                                filteredUsers.map((user) => (
+                                    <tr key={user.id} className="hover:bg-[#222222] transition-colors">
+                                        {/* User Identity */}
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-700 to-indigo-800 flex items-center justify-center text-white font-bold uppercase shadow-sm">
+                                                    {user.username.charAt(0)}
+                                                </div>
+                                                <div>
+                                                    <div className="font-medium text-gray-200">{user.username}</div>
+                                                    <div className="text-gray-500 text-xs">{user.email}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        {/* Role Assignment Dropdown */}
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <select
+                                                value={user.role}
+                                                onChange={(e) => handleRoleChange(user.id, e.target.value, user.username)}
+                                                className="bg-[#262626] border border-[#3A3A3A] text-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                                            >
+                                                <option value="Staff">Staff</option>
+                                                <option value="Analyst">Analyst</option>
+                                                <option value="Manager">Manager</option>
+                                                <option value="Administrator">Administrator</option>
+                                            </select>
+                                        </td>
+
+                                        {/* Status Tag */}
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            {user.is_active ? (
+                                                <span className="px-3 py-1 rounded-full text-xs font-medium border bg-green-500/10 text-green-400 border-green-500/20 flex items-center gap-1.5 w-fit">
+                                                    <CheckCircle size={12} />
+                                                    Active
+                                                </span>
+                                            ) : (
+                                                <span className="px-3 py-1 rounded-full text-xs font-medium border bg-amber-500/10 text-amber-400 border-amber-500/20 flex items-center gap-1.5 w-fit">
+                                                    <Clock size={12} />
+                                                    Pending Approval
+                                                </span>
+                                            )}
+                                        </td>
+
+                                        {/* Date Joined */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-gray-400 text-xs">
+                                            {user.dateJoined}
+                                        </td>
+
+                                        {/* Last Login */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-gray-400 text-xs">
+                                            {user.lastLogin}
+                                        </td>
+
+                                        {/* Action Buttons */}
+                                        <td className="px-6 py-4 whitespace-nowrap text-right">
+                                            <div className="flex items-center justify-end gap-2">
+                                                {/* Approve Button for pending users */}
+                                                {!user.is_active && (
+                                                    <button
+                                                        onClick={() => handleApprove(user.id, user.username)}
+                                                        className="px-3 py-1.5 bg-green-600 hover:bg-green-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                                                        title="Approve and activate this user"
+                                                    >
+                                                        <Check size={14} />
+                                                        Approve
+                                                    </button>
+                                                )}
+
+                                                {/* Toggle Active / Deactivate */}
+                                                {user.is_active && (
+                                                    <button
+                                                        onClick={() => handleToggleStatus(user.id, user.is_active, user.username)}
+                                                        className="px-2.5 py-1 text-gray-400 hover:text-amber-400 hover:bg-[#2A2A2A] rounded-lg text-xs transition-colors"
+                                                        title="Deactivate account"
+                                                    >
+                                                        Deactivate
+                                                    </button>
+                                                )}
+
+                                                {/* Delete User */}
+                                                <button
+                                                    onClick={() => handleDelete(user.id, user.username)}
+                                                    className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-[#2A2A2A] rounded-lg transition-colors"
+                                                    title="Delete user"
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>
