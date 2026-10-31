@@ -9,7 +9,9 @@ from agent.intent import classify_intent
 
 def build_orchestrator(sme_id: str):
     """Assemble the ReAct agent with tools using LangGraph."""
-    tools = [RagSearchTool(), SqlQueryTool(), ClarifyTool()]
+    # The business is bound to the tools here, on the server. The model never sees
+    # or chooses it, so a crafted question cannot point a tool at another business.
+    tools = [RagSearchTool(sme_id=str(sme_id)), SqlQueryTool(sme_id=str(sme_id)), ClarifyTool()]
     llm = get_llm()
     
     system_prompt = f"""You are an Autonomous Business Intelligence Agent for an SME.
@@ -17,8 +19,6 @@ Your goal is to answer the user's business questions by interacting with the ava
 If the query relies on unstructured files, use rag_search.
 If the query relies on quantitative structured data, use sql_query.
 If the query is ambiguous, use clarify.
-
-When using rag_search, YOU MUST always pass the sme_id: {sme_id}
 
 Rules:
 - Always provide a clear, helpful answer.

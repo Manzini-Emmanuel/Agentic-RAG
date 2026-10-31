@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from rest_framework import status
 from rest_framework.views import APIView
@@ -7,7 +8,13 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
+from apps.core.models import SME
 from .models import UserProfile
+from .tenancy import get_user_sme, ensure_profile
+
+
+def sme_payload(sme):
+    return {'id': str(sme.id), 'name': sme.name} if sme else None
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
@@ -128,14 +135,15 @@ class CurrentUserView(APIView):
             'role': role,
             'is_staff': user.is_staff,
             'is_superuser': user.is_superuser,
-            'is_active': user.is_active
+            'is_active': user.is_active,
+            'sme': sme_payload(get_user_sme(user)),
         })
 
 class AdminUserListView(APIView):
     permission_classes = [IsAuthenticated, IsAdminUser]
 
     def get(self, request):
-        users = User.objects.select_related('profile').all().order_by('-date_joined')
+        users = User.objects.select_related('profile', 'profile__sme').all().order_by('-date_joined')
         data = []
         for u in users:
             role = 'staff'
@@ -156,7 +164,8 @@ class AdminUserListView(APIView):
                 'is_superuser': u.is_superuser,
                 'is_active': u.is_active,
                 'date_joined': created_at,
-                'last_login': u.last_login.isoformat() if u.last_login else None
+                'last_login': u.last_login.isoformat() if u.last_login else None,
+                'sme': sme_payload(u.profile.sme) if hasattr(u, 'profile') else None,
             })
         return Response(data)
 
@@ -194,6 +203,19 @@ class AdminUserDetailView(APIView):
                     target_user.is_staff = False
                     target_user.is_superuser = False
 
+        # Assign (or clear) the business this user belongs to
+        if 'sme_id' in request.data:
+            sme_id = request.data['sme_id']
+            profile = ensure_profile(target_user)
+            if sme_id in (None, ''):
+                profile.sme = None
+            else:
+                try:
+                    profile.sme = SME.objects.get(id=sme_id)
+                except (SME.DoesNotExist, ValueError, ValidationError):
+                    return Response({"detail": "Business not found."}, status=status.HTTP_400_BAD_REQUEST)
+            profile.save()
+
         target_user.save()
 
         role = 'staff'
@@ -211,7 +233,8 @@ class AdminUserDetailView(APIView):
             'role': role,
             'is_staff': target_user.is_staff,
             'is_superuser': target_user.is_superuser,
-            'is_active': target_user.is_active
+            'is_active': target_user.is_active,
+            'sme': sme_payload(target_user.profile.sme) if hasattr(target_user, 'profile') else None,
         })
 
     def delete(self, request, user_id):

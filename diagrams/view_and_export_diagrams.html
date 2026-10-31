@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dissertation Chapter 5 - Diagrams & Visuals Exporter</title>
+  <!-- Mermaid.js for diagram rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --subtext: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      font-size: 16px;
+      color: var(--subtext);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .instructions {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin-bottom: 35px;
+      font-size: 14px;
+      color: #1e40af;
+    }
+
+    .instructions ol {
+      margin-left: 20px;
+      margin-top: 8px;
+    }
+
+    .diagram-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      margin-bottom: 45px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      background: #fafafa;
+    }
+
+    .card-header h2 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .card-header p {
+      font-size: 13px;
+      color: var(--subtext);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    button.secondary:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .diagram-viewport {
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ffffff;
+      overflow-x: auto;
+      min-height: 350px;
+    }
+
+    .diagram-viewport svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .caption {
+      padding: 14px 28px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      font-style: italic;
+      color: var(--subtext);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Dissertation Chapter 5: Diagram Exporter</h1>
+      <p class="subtitle">
+        High-definition, publication-ready architectural and workflow diagrams for the Autonomous SME RAG & Text-to-SQL system.
+      </p>
+    </header>
+
+    <div class="instructions">
+      <strong>💡 How to use these diagrams in your Dissertation / Word Document:</strong>
+      <ol>
+        <li>Click <strong>"Download High-Res PNG (300 DPI)"</strong> below any diagram to save a crisp, high-resolution picture file.</li>
+        <li>Open Microsoft Word, Google Docs, or LaTeX, and simply drag & drop the downloaded PNG into your document under Chapter 5!</li>
+        <li>You can also click <strong>"Download Vector SVG"</strong> for infinite scaling without pixelation, or <strong>"Copy to Clipboard"</strong> to paste directly.</li>
+      </ol>
+    </div>
+
+    <!-- DIAGRAM 1: FIGURE 5.18 -->
+    <div class="diagram-card" id="card-fig-5-18">
+      <div class="card-header">
+        <div>
+          <h2>Figure 5.18: Physical Deployment Architecture & Container Data Flow</h2>
+          <p>Section 5.4.1 Installation and Deployment</p>
+        </div>
+        <div class="button-group">
+          <button onclick="downloadPNG('diag-1', 'Figure_5_18_System_Architecture.png', 3)">
+            📥 Download High-Res PNG (300 DPI)
+          </button>
+          <button class="secondary" onclick="downloadSVG('diag-1', 'Figure_5_18_System_Architecture.svg')">
+            Vector SVG
+          </button>
+          <button class="secondary" onclick="copyImage('diag-1')">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+      <div class="diagram-viewport" id="diag-1">
+        <div class="mermaid">
+flowchart TD
+    subgraph ClientLayer ["Client Presentation Layer (Port 5173)"]
+        UI["React 18 + Vite Web Application"]
+        AuthUI["Split-Screen Login & Registration"]
+        AdminUI["Admin Console (Users & Metrics)"]
+        ChatUI["Conversational Chat Interface"]
+    end
+
+    subgraph APILayer ["API Gateway Layer (Port 8000)"]
+        DRF["Django REST Framework API Gateway"]
+        CORS["django-cors-headers Middleware"]
+        JWTAuth["JWT Authentication & RBAC Handler"]
+        DocAPI["Document Upload API (/api/documents/)"]
+        QueryAPI["Query Dispatcher API (/api/query/)"]
+        EvalAPI["Atlan Evaluation API (/api/core/evals/)"]
+    end
+
+    subgraph AgenticCore ["Agentic Orchestration Core"]
+        IntentRouter["Intent Classifier (Fast-Path Heuristics + Fallback)"]
+        LangGraphAgent["LangGraph ReAct Autonomous Agent"]
+        RAGTool["RagSearchTool (Vector Search)"]
+        SQLTool["SqlQueryTool (AST Validated Read-Only)"]
+        ClarifyTool["ClarifyTool (Disambiguation)"]
+    end
+
+    subgraph StorageLayer ["Data & Persistence Layer"]
+        SQLiteDB[("Relational Operational Store<br>db.sqlite3 & demo.sqlite3")]
+        ChromaStore[("Vector Embedding Store<br>ChromaDB Persistent Client")]
+    end
+
+    subgraph InferenceLayer ["Inference & Intelligence Layer"]
+        LMStudio["Local LM Studio Server<br>(Port 1234: Qwen / DeepSeek-R1)"]
+        CloudLLM["Cloud LLM APIs<br>(OpenAI GPT-4o / Anthropic Claude 3.5)"]
+    end
+
+    UI -->|HTTP / REST| DRF
+    DRF --> CORS --> JWTAuth
+    JWTAuth --> QueryAPI
+    JWTAuth --> DocAPI
+    JWTAuth --> EvalAPI
+
+    QueryAPI --> IntentRouter
+    IntentRouter --> LangGraphAgent
+    LangGraphAgent --> RAGTool
+    LangGraphAgent --> SQLTool
+    LangGraphAgent --> ClarifyTool
+
+    RAGTool --> ChromaStore
+    SQLTool --> SQLiteDB
+    DocAPI --> ChromaStore
+    DocAPI --> SQLiteDB
+    EvalAPI --> SQLiteDB
+
+    LangGraphAgent -->|OpenAI-Compatible API| LMStudio
+    LangGraphAgent -.->|HTTPS Fallback| CloudLLM
+        </div>
+      </div>
+      <div class="caption">
+        Figure 5.18: Physical deployment architecture and container data flow.
+      </div>
+    </div>
+
+    <!-- DIAGRAM 2: FIGURE 5.19 -->
+    <div class="diagram-card" id="card-fig-5-19">
+      <div class="card-header">
+        <div>
+          <h2>Figure 5.19: Dual Data Migration & Transformation Workflow</h2>
+          <p>Section 5.5 Data Migration</p>
+        </div>
+        <div class="button-group">
+          <button onclick="downloadPNG('diag-2', 'Figure_5_19_Data_Migration.png', 3)">
+            📥 Download High-Res PNG (300 DPI)
+          </button>
+          <button class="secondary" onclick="downloadSVG('diag-2', 'Figure_5_19_Data_Migration.svg')">
+            Vector SVG
+          </button>
+          <button class="secondary" onclick="copyImage('diag-2')">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+      <div class="diagram-viewport" id="diag-2">
+        <div class="mermaid">
+flowchart LR
+    subgraph RawData ["Source Data Assets"]
+        DocFiles["Spreadsheets & Invoices<br>(chiedza_sme_data.xlsx)"]
+        CSVFiles["Historical Transaction Logs<br>(sales_export.csv)"]
+    end
+
+    subgraph IngestionPipeline ["Ingestion & Transformation Engine"]
+        DocParser["apps.documents Parser<br>(LangChain TextSplitter)"]
+        DBSeeder["populate_demo_db.py<br>(Schema Normalizer)"]
+    end
+
+    subgraph TargetStores ["Target Production Stores"]
+        ChromaStore[("ChromaDB Vector Store<br>(Chunk Embeddings + Tenant UUID)")]
+        RelationalStore[("demo.sqlite3 Relational DB<br>(products & sales tables)")]
+    end
+
+    DocFiles --> DocParser --> ChromaStore
+    CSVFiles --> DBSeeder --> RelationalStore
+        </div>
+      </div>
+      <div class="caption">
+        Figure 5.19: Dual data migration and transformation workflow.
+      </div>
+    </div>
+
+    <!-- DIAGRAM 3: REACT AGENT EXECUTION FLOW -->
+    <div class="diagram-card" id="card-fig-react">
+      <div class="card-header">
+        <div>
+          <h2>Figure 5.20: LangGraph ReAct Autonomous Agent Execution Flow</h2>
+          <p>Section 5.2.4 LangGraph ReAct Orchestrator & Tool Loop</p>
+        </div>
+        <div class="button-group">
+          <button onclick="downloadPNG('diag-3', 'Figure_5_20_ReAct_Execution_Flow.png', 3)">
+            📥 Download High-Res PNG (300 DPI)
+          </button>
+          <button class="secondary" onclick="downloadSVG('diag-3', 'Figure_5_20_ReAct_Execution_Flow.svg')">
+            Vector SVG
+          </button>
+          <button class="secondary" onclick="copyImage('diag-3')">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+      <div class="diagram-viewport" id="diag-3">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as SME User
+    participant Frontend as React Client (Vite)
+    participant API as Django API Gateway
+    participant Agent as LangGraph ReAct Agent
+    participant LLM as Local LLM (Qwen / DeepSeek-R1)
+    participant VectorDB as ChromaDB (RAG)
+    participant SQLDB as Relational DB (SQL)
+
+    User->>Frontend: Enter Business Query
+    Frontend->>API: POST /api/query/ (user_query, sme_id)
+    API->>Agent: process_query()
+    Agent->>LLM: Step 1: Reason on Query & Tools
+    LLM-->>Agent: Action: Call sql_query OR rag_search
+    alt Query requires Unstructured Docs
+        Agent->>VectorDB: Similarity Search (top_k=5, sme_id filter)
+        VectorDB-->>Agent: Context Chunks + Filenames
+    else Query requires Structured Data
+        Agent->>SQLDB: Read-only SELECT Query
+        SQLDB-->>Agent: Result Records (JSON rows)
+    end
+    Agent->>LLM: Step 2: Synthesize Final Answer with Context
+    LLM-->>Agent: Final Output + Chain-of-Thought
+    Agent->>Agent: Strip internal &lt;agent_thought&gt; tags
+    Agent-->>API: Sanitized Answer + Citations + Latency
+    API-->>Frontend: JSON Response
+    Frontend-->>User: Formatted Markdown Answer + Interactive SQL / Citation Pills
+        </div>
+      </div>
+      <div class="caption">
+        Figure 5.20: ReAct agent reasoning, tool invocation, and output sanitization sequence.
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast">Image copied to clipboard!</div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      themeVariables: {
+        primaryColor: '#dbeafe',
+        primaryTextColor: '#1e3a8a',
+        primaryBorderColor: '#93c5fd',
+        lineColor: '#64748b',
+        secondaryColor: '#f1f5f9',
+        tertiaryColor: '#ffffff'
+      },
+      flowchart: {
+        curve: 'basis'
+      }
+    });
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.innerText = text;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2500);
+    }
+
+    function getSVGElement(containerId) {
+      return document.querySelector('#' + containerId + ' svg');
+    }
+
+    function downloadSVG(containerId, filename) {
+      const svg = getSVGElement(containerId);
+      if (!svg) {
+        alert('Diagram is still rendering. Please wait a moment.');
+        return;
+      }
+      const serializer = new XMLSerializer();
+      const source = serializer.serializeToString(svg);
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded ' + filename);
+    }
+
+    function downloadPNG(containerId, filename, scale = 3) {
+      const svg = getSVGElement(containerId);
+      if (!svg) {
+        alert('Diagram is still rendering. Please wait a moment.');
+        return;
+      }
+
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+
+      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = function () {
+        canvas.width = (svg.clientWidth || 1000) * scale;
+        canvas.height = (svg.clientHeight || 700) * scale;
+
+        // Fill white background for print quality
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob(function (blob) {
+          const a = document.createElement('a');
+          a.download = filename;
+          a.href = URL.createObjectURL(blob);
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Downloaded ' + filename + ' (300 DPI)');
+        }, 'image/png');
+      };
+
+      img.src = url;
+    }
+
+    async function copyImage(containerId) {
+      const svg = getSVGElement(containerId);
+      if (!svg) return;
+
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+
+      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = async function () {
+        canvas.width = (svg.clientWidth || 1000) * 2;
+        canvas.height = (svg.clientHeight || 700) * 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob(async function (blob) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            showToast('Diagram copied to clipboard! Paste directly into Word.');
+          } catch (err) {
+            downloadPNG(containerId, 'diagram.png');
+          }
+        }, 'image/png');
+      };
+
+      img.src = url;
+    }
+  </script>
+</body>
+</html>

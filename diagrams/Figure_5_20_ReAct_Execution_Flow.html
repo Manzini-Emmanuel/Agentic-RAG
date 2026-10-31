@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 30px;
+      background: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .wrapper {
+      display: inline-block;
+      text-align: center;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 25px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="title">Figure 5.20: ReAct Agent Tool Execution and Reasoning Sequence</div>
+    <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as SME User
+    participant Frontend as React Client (Vite)
+    participant API as Django API Gateway
+    participant Agent as LangGraph ReAct Agent
+    participant LLM as Local LLM (Qwen / DeepSeek-R1)
+    participant VectorDB as ChromaDB (RAG)
+    participant SQLDB as Relational DB (SQL)
+
+    User->>Frontend: Enter Business Query
+    Frontend->>API: POST /api/query/ (user_query, sme_id)
+    API->>Agent: process_query()
+    Agent->>LLM: Step 1: Reason on Query & Tools
+    LLM-->>Agent: Action: Call sql_query OR rag_search
+    alt Query requires Unstructured Docs
+        Agent->>VectorDB: Similarity Search (top_k=5, sme_id filter)
+        VectorDB-->>Agent: Context Chunks + Filenames
+    else Query requires Structured Data
+        Agent->>SQLDB: Read-only SELECT Query
+        SQLDB-->>Agent: Result Records (JSON rows)
+    end
+    Agent->>LLM: Step 2: Synthesize Final Answer with Context
+    LLM-->>Agent: Final Output + Chain-of-Thought
+    Agent->>Agent: Strip internal <agent_thought> tags
+    Agent-->>API: Sanitized Answer + Citations + Latency
+    API-->>Frontend: JSON Response
+    Frontend-->>User: Formatted Markdown Answer + Interactive SQL / Citation Pills
+    </div>
+  </div>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      themeVariables: {
+        primaryColor: '#dbeafe',
+        primaryTextColor: '#1e3a8a',
+        primaryBorderColor: '#93c5fd',
+        lineColor: '#64748b',
+        secondaryColor: '#f1f5f9',
+        tertiaryColor: '#ffffff'
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,98 +1,109 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { 
-    LayoutDashboard, 
-    FileText, 
-    Users, 
-    ShieldAlert, 
-    Menu, 
-    X, 
+import {
+    LayoutDashboard,
+    FileText,
+    Upload,
+    Building2,
+    Users,
+    ShieldAlert,
+    Menu,
     LogOut,
     ChevronLeft
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
+const NAV_ITEMS = [
+    { path: '/admin/metrics', name: 'Dashboard & Metrics', icon: LayoutDashboard },
+    { path: '/admin/documents', name: 'All Documents', icon: FileText },
+    { path: '/admin/upload', name: 'Upload Documents', icon: Upload },
+    { path: '/admin/businesses', name: 'Businesses', icon: Building2 },
+    { path: '/admin/users', name: 'User Management', icon: Users },
+    { path: '/admin/audit-log', name: 'Audit Logs', icon: ShieldAlert },
+];
+
+// Label text for a nav control: visible when the sidebar is expanded, read aloud when collapsed.
+const NavLabel = ({ open, children }) =>
+    open ? (
+        <span className="ml-3 font-medium whitespace-nowrap">{children}</span>
+    ) : (
+        <span className="sr-only">{children}</span>
+    );
+
 const AdminLayout = () => {
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    // Start collapsed on small screens so the page content keeps its width.
+    const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
     const { logout } = useAuth();
     const navigate = useNavigate();
 
-    const navItems = [
-        { path: '/admin/metrics', name: 'Dashboard & Metrics', icon: LayoutDashboard },
-        { path: '/admin/documents', name: 'All Documents', icon: FileText },
-        { path: '/admin/users', name: 'User Management', icon: Users },
-        { path: '/admin/audit-log', name: 'Audit Logs', icon: ShieldAlert },
-    ];
-
     return (
-        <div className="flex h-screen bg-[#121212] text-white font-sans overflow-hidden">
-            {/* Sidebar */}
-            <div 
-                className={`${isSidebarOpen ? 'w-64' : 'w-20'} 
-                transition-all duration-300 ease-in-out bg-[#1A1A1A] border-r border-[#2A2A2A] flex flex-col`}
+        <div className="flex h-dvh bg-[#121212] text-white font-sans overflow-hidden">
+            <aside
+                className={`${isSidebarOpen ? 'w-64' : 'w-16 sm:w-20'} shrink-0
+                transition-[width] duration-300 ease-in-out bg-[#1A1A1A] border-r border-[#2A2A2A] flex flex-col`}
             >
-                {/* Header */}
-                <div className="h-16 flex items-center justify-between px-4 border-b border-[#2A2A2A]">
+                <div className="h-16 flex items-center justify-between px-3 sm:px-4 border-b border-[#2A2A2A]">
                     {isSidebarOpen && (
-                        <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent truncate">
+                        <span className="text-xl font-semibold text-white truncate">
                             Admin Console
                         </span>
                     )}
-                    <button 
+                    <button
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                        className="p-1.5 rounded-lg hover:bg-[#2A2A2A] transition-colors"
+                        aria-label={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+                        aria-expanded={isSidebarOpen}
+                        className="p-2.5 rounded-lg hover:bg-[#2A2A2A] transition-colors cursor-pointer mx-auto"
                     >
-                        <Menu size={20} className="text-gray-400" />
+                        <Menu size={20} className="text-gray-400" aria-hidden="true" />
                     </button>
                 </div>
 
-                {/* Nav Links */}
-                <div className="flex-1 overflow-y-auto py-6 px-3 space-y-2">
-                    {navItems.map((item) => {
+                <nav aria-label="Admin" className="flex-1 overflow-y-auto py-6 px-2 sm:px-3 space-y-2">
+                    {NAV_ITEMS.map((item) => {
                         const Icon = item.icon;
                         return (
                             <NavLink
                                 key={item.path}
                                 to={item.path}
+                                title={isSidebarOpen ? undefined : item.name}
                                 className={({ isActive }) => `
-                                    flex items-center px-3 py-3 rounded-xl transition-all duration-200 group relative
-                                    ${isActive 
-                                        ? 'bg-blue-500/10 text-blue-400 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] ring-1 ring-blue-500/20' 
+                                    flex items-center px-3 py-3 min-h-11 rounded-xl transition-colors duration-200
+                                    ${isSidebarOpen ? '' : 'justify-center'}
+                                    ${isActive
+                                        ? 'bg-blue-500/10 text-blue-400 ring-1 ring-blue-500/20'
                                         : 'text-gray-400 hover:bg-[#2A2A2A] hover:text-gray-200'
                                     }
                                 `}
                             >
-                                <Icon size={20} className="min-w-[20px]" />
-                                {isSidebarOpen && (
-                                    <span className="ml-3 font-medium whitespace-nowrap">{item.name}</span>
-                                )}
+                                <Icon size={20} className="min-w-[20px]" aria-hidden="true" />
+                                <NavLabel open={isSidebarOpen}>{item.name}</NavLabel>
                             </NavLink>
                         );
                     })}
-                </div>
+                </nav>
 
-                {/* Footer */}
-                <div className="p-4 border-t border-[#2A2A2A] space-y-2">
-                    <button 
+                <div className="p-2 sm:p-4 border-t border-[#2A2A2A] space-y-2">
+                    <button
                         onClick={() => navigate('/')}
-                        className="w-full flex items-center px-3 py-2 text-gray-400 hover:text-gray-200 hover:bg-[#2A2A2A] rounded-xl transition-all"
+                        title={isSidebarOpen ? undefined : 'Back to App'}
+                        className={`w-full flex items-center px-3 py-2 min-h-11 text-gray-400 hover:text-gray-200 hover:bg-[#2A2A2A] rounded-xl transition-colors cursor-pointer ${isSidebarOpen ? '' : 'justify-center'}`}
                     >
-                        <ChevronLeft size={20} />
-                        {isSidebarOpen && <span className="ml-3 font-medium">Back to App</span>}
+                        <ChevronLeft size={20} aria-hidden="true" />
+                        <NavLabel open={isSidebarOpen}>Back to App</NavLabel>
                     </button>
-                    <button 
+                    <button
                         onClick={logout}
-                        className="w-full flex items-center px-3 py-2 text-red-400 hover:bg-red-500/10 rounded-xl transition-all group"
+                        title={isSidebarOpen ? undefined : 'Sign Out'}
+                        className={`w-full flex items-center px-3 py-2 min-h-11 text-red-400 hover:bg-red-500/10 rounded-xl transition-colors cursor-pointer ${isSidebarOpen ? '' : 'justify-center'}`}
                     >
-                        <LogOut size={20} className="group-hover:scale-110 transition-transform" />
-                        {isSidebarOpen && <span className="ml-3 font-medium">Sign Out</span>}
+                        <LogOut size={20} aria-hidden="true" />
+                        <NavLabel open={isSidebarOpen}>Sign Out</NavLabel>
                     </button>
                 </div>
-            </div>
+            </aside>
 
-            {/* Main Content */}
-            <div className="flex-1 flex flex-col h-full overflow-hidden">
-                <main className="flex-1 overflow-y-auto p-8 bg-[#121212]">
+            <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
+                <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#121212]">
                     <div className="max-w-7xl mx-auto">
                         <Outlet />
                     </div>

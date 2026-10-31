@@ -4,8 +4,8 @@ import apiClient from '../../api/client';
 
 const intentBadgeStyle = {
     sql: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-    rag: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-    hybrid: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    rag: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    hybrid: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
     clarify: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
 };
 
@@ -79,8 +79,8 @@ const AuditLogAdmin = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-                        <ShieldAlert className="text-indigo-500" size={32} />
+                    <h1 className="text-3xl font-semibold text-white tracking-tight flex items-center gap-3">
+                        <ShieldAlert className="text-blue-400" size={32} aria-hidden="true" />
                         Audit Log
                     </h1>
                     <p className="text-gray-400 mt-1">
@@ -93,7 +93,7 @@ const AuditLogAdmin = () => {
                 >
                     <RefreshCw size={14} />
                     Refresh
-                    {lastRefresh && <span className="text-gray-600 text-xs ml-1">({lastRefresh})</span>}
+                    {lastRefresh && <span className="text-gray-400 text-xs ml-1">({lastRefresh})</span>}
                 </button>
             </div>
 
@@ -105,27 +105,29 @@ const AuditLogAdmin = () => {
                         <button
                             key={s}
                             onClick={() => setFilterStatus(s)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                            aria-pressed={filterStatus === s}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                                 filterStatus === s
-                                    ? 'bg-indigo-600 text-white shadow'
+                                    ? 'bg-[#2B2D2D] text-white'
                                     : 'text-gray-400 hover:text-white'
                             }`}
                         >
-                            {s} <span className="opacity-60 ml-1">({counts[s]})</span>
+                            {s} <span className="text-gray-400 ml-1">({counts[s]})</span>
                         </button>
                     ))}
                 </div>
                 {/* Search */}
                 <div className="relative flex-1">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Search size={15} className="text-gray-500" />
+                        <Search size={15} className="text-gray-400" aria-hidden="true" />
                     </div>
                     <input
                         type="text"
                         value={search}
                         onChange={e => setSearch(e.target.value)}
                         placeholder="Search by action, user, resource, or intent…"
-                        className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder-gray-500 text-sm"
+                        aria-label="Search audit events"
+                        className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:border-blue-400/60 transition-colors placeholder-gray-400 text-sm"
                     />
                 </div>
             </div>
@@ -134,7 +136,7 @@ const AuditLogAdmin = () => {
             {loading ? (
                 <div className="flex items-center justify-center h-48">
                     <div className="flex flex-col items-center gap-3">
-                        <RefreshCw size={28} className="text-indigo-400 animate-spin" />
+                        <RefreshCw size={28} className="text-blue-400 animate-spin" />
                         <span className="text-gray-400 text-sm">Loading audit events…</span>
                     </div>
                 </div>
@@ -163,15 +165,17 @@ const AuditLogAdmin = () => {
                             <tbody className="divide-y divide-[#2A2A2A]">
                                 {filteredLogs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="px-5 py-12 text-center text-gray-500 font-sans">
+                                        <td colSpan={6} className="px-5 py-12 text-center text-gray-400 font-sans">
                                             No events match your filters.
                                         </td>
                                     </tr>
                                 ) : filteredLogs.map((log) => (
                                     <tr key={log.id} className="hover:bg-[#222222] transition-colors">
-                                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-500 text-xs flex items-center gap-1.5">
-                                            <Clock size={12} />
-                                            {log.timestamp}
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-400 text-xs">
+                                            <div className="flex items-center gap-1.5">
+                                                <Clock size={12} aria-hidden="true" />
+                                                {log.timestamp}
+                                            </div>
                                         </td>
                                         <td className="px-5 py-3.5 whitespace-nowrap">
                                             <div className="flex items-center gap-2 font-sans">
@@ -184,11 +188,11 @@ const AuditLogAdmin = () => {
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="px-5 py-3.5 whitespace-nowrap text-indigo-400 text-xs font-sans">{log.user}</td>
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-blue-400 text-xs font-sans">{log.user}</td>
                                         <td className="px-5 py-3.5 text-gray-400 text-xs max-w-xs truncate font-sans" title={log.resource}>
                                             {log.resource}
                                         </td>
-                                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-500 text-xs">
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-gray-400 text-xs">
                                             {log.latency_ms !== null && log.latency_ms !== undefined
                                                 ? `${log.latency_ms.toLocaleString()}ms`
                                                 : '—'}
@@ -203,12 +207,12 @@ const AuditLogAdmin = () => {
                             </tbody>
                         </table>
                     </div>
-                    <div className="px-5 py-3 border-t border-[#2A2A2A] bg-[#161616] flex items-center justify-between text-xs text-gray-500 font-sans">
+                    <div className="px-5 py-3 border-t border-[#2A2A2A] bg-[#161616] flex items-center justify-between text-xs text-gray-400 font-sans">
                         <div className="flex items-center gap-2">
                             <Terminal size={13} />
                             <span>Showing {filteredLogs.length} of {logs.length} events.</span>
                         </div>
-                        <span className="text-gray-600">Real-time from QueryLog &amp; Document models</span>
+                        <span className="text-gray-400">Real-time from QueryLog &amp; Document models</span>
                     </div>
                 </div>
             )}

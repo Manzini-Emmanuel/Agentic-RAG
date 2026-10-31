@@ -9,13 +9,14 @@ logger = logging.getLogger(__name__)
 class SQLExecutionError(Exception):
     pass
 
-def execute_query(query_str: str) -> dict:
+def execute_query(query_str: str, sme_id: str) -> dict:
     """
-    Executes a SELECT query safely against the DEMO_DB.
+    Executes a SELECT query safely against the given business's own database.
+    Raises NoBusinessDataError if that business has no structured data.
     Enforces server-side query timeout (Postgres only) and a row limit via Pandas.
     Returns standard {'columns': [], 'data': [], 'error': None}
     """
-    engine = get_engine()
+    engine = get_engine(sme_id)
     max_rows = settings.SQL_MAX_ROWS
     is_postgres = engine.url.drivername.startswith('postgresql')
 

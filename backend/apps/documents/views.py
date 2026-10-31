@@ -104,6 +104,6 @@ class AdminDocumentListView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request, *args, **kwargs):
-        documents = Document.objects.all().order_by('-created_at')
+        documents = Document.objects.all().order_by('-uploaded_at')
         serializer = DocumentSerializer(documents, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

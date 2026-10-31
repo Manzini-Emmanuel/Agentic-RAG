@@ -23,25 +23,22 @@ import apiClient from '../../api/client';
 // ── Intent colour map ──────────────────────────────────────────────────
 const INTENT_COLORS = {
     sql: '#3b82f6',
-    rag: '#a855f7',
-    hybrid: '#10b981',
+    rag: '#10b981',
+    hybrid: '#a855f7',
     clarify: '#f59e0b',
 };
 
 const StatCard = ({ icon: Icon, iconColor, bgColor, label, value, sub, subColor }) => (
-    <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-5 shadow-lg relative overflow-hidden group">
-        <div className={`absolute top-3 right-3 p-3 ${bgColor} opacity-10 group-hover:opacity-20 transition-opacity rounded-xl`}>
-            <Icon size={40} />
-        </div>
+    <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-5">
         <div className="flex items-center gap-3 mb-4">
             <div className={`p-2 ${bgColor} ${iconColor} rounded-lg`}>
                 <Icon size={20} />
             </div>
             <h3 className="text-gray-400 font-medium text-sm">{label}</h3>
         </div>
-        <div className="text-3xl font-bold text-white">{value}</div>
+        <div className="text-3xl font-semibold text-white tabular-nums">{value}</div>
         {sub && (
-            <div className={`text-sm mt-2 flex items-center gap-1 ${subColor || 'text-gray-500'}`}>
+            <div className={`text-sm mt-2 flex items-center gap-1 ${subColor || 'text-gray-400'}`}>
                 {sub}
             </div>
         )}
@@ -58,7 +55,7 @@ const TriadCard = ({ title, score, description, icon: Icon, color, barColor }) =
                     </div>
                     <span className="text-xs uppercase font-semibold tracking-wider text-gray-400">{title}</span>
                 </div>
-                <span className="text-2xl font-bold text-white">{score !== undefined ? `${score}%` : 'N/A'}</span>
+                <span className="text-2xl font-semibold text-white tabular-nums">{score !== undefined ? `${score}%` : 'N/A'}</span>
             </div>
             <p className="text-xs text-gray-400 leading-relaxed mb-4">{description}</p>
         </div>
@@ -118,7 +115,7 @@ const MetricsAdmin = () => {
     if (loading) return (
         <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3">
-                <RefreshCw size={32} className="text-purple-400 animate-spin" />
+                <RefreshCw size={32} className="text-blue-400 animate-spin" />
                 <span className="text-gray-400">Loading real metrics…</span>
             </div>
         </div>
@@ -166,7 +163,7 @@ const MetricsAdmin = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">System Performance &amp; Evaluation</h1>
+                    <h1 className="text-3xl font-semibold text-white tracking-tight">System Performance &amp; Evaluation</h1>
                     <p className="text-gray-400 mt-1">
                         Live metrics and Atlan / Ragas RAG Triad benchmark results.
                     </p>
@@ -175,7 +172,7 @@ const MetricsAdmin = () => {
                     <button
                         onClick={runBenchmark}
                         disabled={runningEval}
-                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-md transition-all text-sm font-medium disabled:opacity-50 cursor-pointer"
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-colors text-sm font-medium disabled:opacity-50 cursor-pointer"
                     >
                         {runningEval ? (
                             <>
@@ -195,13 +192,13 @@ const MetricsAdmin = () => {
                     >
                         <RefreshCw size={14} />
                         Refresh
-                        {lastRefresh && <span className="text-gray-600 text-xs ml-1">({lastRefresh})</span>}
+                        {lastRefresh && <span className="text-gray-400 text-xs ml-1">({lastRefresh})</span>}
                     </button>
                 </div>
             </div>
 
             {/* ATLAN RAG TRIAD QUALITY METRICS PANEL */}
-            <div className="bg-gradient-to-b from-[#1E2024] to-[#151618] border border-[#2D3036] rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+            <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-white/5 pb-4">
                     <div className="flex items-center gap-3">
                         <div className="p-2.5 bg-blue-500/10 text-blue-400 rounded-xl border border-blue-500/20">
@@ -209,10 +206,7 @@ const MetricsAdmin = () => {
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-lg font-bold text-white tracking-tight">Atlan RAG Triad Quality Framework</h2>
-                                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                    Industry Standard
-                                </span>
+                                <h2 className="text-lg font-semibold text-white tracking-tight">Atlan RAG Triad Quality Framework</h2>
                             </div>
                             <p className="text-xs text-gray-400 mt-0.5">
                                 Evaluating Retrieval Noise, Groundedness (Hallucinations), and Answer Directness.
@@ -220,7 +214,7 @@ const MetricsAdmin = () => {
                         </div>
                     </div>
                     {latest_eval && (
-                        <div className="text-right text-xs text-gray-500">
+                        <div className="text-right text-xs text-gray-400">
                             <div>Model: <strong className="text-gray-300">{latest_eval.model_name}</strong></div>
                             <div>Last evaluated: <span className="text-gray-400">{latest_eval.created_at}</span></div>
                         </div>
@@ -260,7 +254,7 @@ const MetricsAdmin = () => {
                                 description={`Composite quality score across ${latest_eval.test_cases_count} Golden SME test cases.`}
                                 icon={Sparkles}
                                 color="text-amber-400"
-                                barColor="bg-gradient-to-r from-amber-500 to-yellow-400"
+                                barColor="bg-amber-500"
                             />
                         </div>
 
@@ -268,6 +262,7 @@ const MetricsAdmin = () => {
                         <div className="mt-4 pt-3 border-t border-white/5">
                             <button
                                 onClick={() => setShowBreakdown(!showBreakdown)}
+                                aria-expanded={showBreakdown}
                                 className="flex items-center justify-between w-full text-xs text-gray-400 hover:text-gray-200 transition-colors py-1 cursor-pointer"
                             >
                                 <span className="font-semibold uppercase tracking-wider">
@@ -336,7 +331,7 @@ const MetricsAdmin = () => {
                     bgColor="bg-blue-500/10"
                     label="Total Queries"
                     value={total_queries.toLocaleString()}
-                    sub={<><span>{queries_trend}</span><span className="text-gray-500 ml-1">vs last 7 days</span></>}
+                    sub={<><span>{queries_trend}</span><span className="text-gray-400 ml-1">vs last 7 days</span></>}
                     subColor={parseFloat(queries_trend) >= 0 ? 'text-green-400' : 'text-red-400'}
                 />
                 <StatCard
@@ -375,7 +370,7 @@ const MetricsAdmin = () => {
                 {/* Daily Query Volume */}
                 <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-6 shadow-xl lg:col-span-2">
                     <h3 className="text-lg font-medium text-white mb-1">Daily Query Volume</h3>
-                    <p className="text-gray-500 text-xs mb-6">Queries processed per day over the last 14 days</p>
+                    <p className="text-gray-400 text-xs mb-6">Queries processed per day over the last 14 days</p>
                     <div className="h-[260px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={daily_query_volume} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
@@ -395,7 +390,7 @@ const MetricsAdmin = () => {
                 {/* Routing Accuracy Chart */}
                 <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-6 shadow-xl">
                     <h3 className="text-lg font-medium text-white mb-1">Routing Accuracy</h3>
-                    <p className="text-gray-500 text-xs mb-6">% of queries successfully routed (non-clarify) — last 7 days</p>
+                    <p className="text-gray-400 text-xs mb-6">% of queries successfully routed (non-clarify) — last 7 days</p>
                     <div className="h-[260px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={daily_accuracy} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
@@ -409,8 +404,8 @@ const MetricsAdmin = () => {
                                 <Legend />
                                 <Line
                                     type="monotone" dataKey="accuracy" name="Routing Accuracy %"
-                                    stroke="#a855f7" strokeWidth={3}
-                                    dot={{ r: 4, fill: '#a855f7', strokeWidth: 2, stroke: '#1A1A1A' }}
+                                    stroke="#3b82f6" strokeWidth={3}
+                                    dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: '#1A1A1A' }}
                                     activeDot={{ r: 6 }}
                                     connectNulls={false}
                                 />
@@ -426,7 +421,7 @@ const MetricsAdmin = () => {
                 {/* Average Response Time Chart */}
                 <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-6 shadow-xl">
                     <h3 className="text-lg font-medium text-white mb-1">Average Response Time</h3>
-                    <p className="text-gray-500 text-xs mb-6">Mean latency in ms per day — last 7 days</p>
+                    <p className="text-gray-400 text-xs mb-6">Mean latency in ms per day — last 7 days</p>
                     <div className="h-[260px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={daily_latency} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
@@ -453,7 +448,7 @@ const MetricsAdmin = () => {
                 {intentPieData.length > 0 && (
                     <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-6 shadow-xl lg:col-span-2">
                         <h3 className="text-lg font-medium text-white mb-1">Intent Breakdown</h3>
-                        <p className="text-gray-500 text-xs mb-6">Distribution of all query intents routed by the agent</p>
+                        <p className="text-gray-400 text-xs mb-6">Distribution of all query intents routed by the agent</p>
                         <div className="flex flex-col sm:flex-row items-center gap-8">
                             <div className="h-[240px] w-full sm:w-[300px] flex-shrink-0">
                                 <ResponsiveContainer width="100%" height="100%">
@@ -483,7 +478,7 @@ const MetricsAdmin = () => {
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <span className="text-white font-bold">{item.value}</span>
-                                            <span className="text-gray-500 text-sm">
+                                            <span className="text-gray-400 text-sm">
                                                 ({total_queries > 0 ? ((item.value / total_queries) * 100).toFixed(1) : 0}%)
                                             </span>
                                         </div>

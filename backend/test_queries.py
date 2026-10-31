@@ -19,7 +19,7 @@ queries = [
 ]
 
 # Pick an SME ID
-sme = SME.objects.first()
+sme = SME.objects.order_by('created_at').first()
 sme_id = str(sme.id) if sme else "00000000-0000-0000-0000-000000000000"
 
 print(f"Using SME ID: {sme_id}")
@@ -32,9 +32,9 @@ for q in queries:
     
     if intent == 'sql' or 'total' in q.lower() or 'many' in q.lower():
         try:
-            sql = generate_sql(q)
+            sql = generate_sql(q, sme_id)
             print(f"Generated SQL: {sql}")
-            res = execute_query(sql)
+            res = execute_query(sql, sme_id)
             if res.get('error'):
                 print(f"SQL Error: {res['error']}")
             else:

@@ -55,17 +55,17 @@ def get_llm():
         api_key=settings.ANTHROPIC_API_KEY
     )
 
-def generate_sql(user_query: str) -> str:
+def generate_sql(user_query: str, sme_id: str) -> str:
     """
     Translates natural language to SQL using LangChain prompt and LLM.
     Hooks into `introspect_schema` to dynamically load the current DB tables.
     Automatically detects if the underlying database is SQLite or PostgreSQL
     and instructs the LLM to use the correct dialect.
     """
-    schema_context = introspect_schema()
+    schema_context = introspect_schema(sme_id)
 
     # Detect dialect so the LLM writes compatible SQL
-    engine = get_engine()
+    engine = get_engine(sme_id)
     dialect = "SQLite" if engine.url.drivername == 'sqlite' else "PostgreSQL"
 
     prompt = PromptTemplate(

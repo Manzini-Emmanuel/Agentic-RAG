@@ -390,6 +390,34 @@ class RegisterView(APIView):
         }, status=status.HTTP_201_CREATED)
 ```
 
+Furthermore, when an administrator approves an account via the Administrative Users Console, a Django lifecycle signal intercepts the transition of `is_active` from `False` to `True`. The system automatically dispatches an asynchronous, beautifully formatted HTML confirmation email to the user's registered inbox with login instructions and role capabilities:
+
+```python
+# backend/apps/accounts/signals.py
+from django.db.models.signals import pre_save, post_save
+from django.dispatch import receiver
+from django.contrib.auth.models import User
+from .emails import send_account_approved_email
+
+@receiver(pre_save, sender=User)
+def check_user_activation_transition(sender, instance, **kwargs):
+    """Tracks whether an inactive user is transitioning to active status (Approved)."""
+    if instance.pk:
+        try:
+            previous = User.objects.get(pk=instance.pk)
+            instance._became_active = (not previous.is_active and instance.is_active)
+        except User.DoesNotExist:
+            instance._became_active = False
+    else:
+        instance._became_active = False
+
+@receiver(post_save, sender=User)
+def send_approval_email_on_activation(sender, instance, created, **kwargs):
+    """Dispatches asynchronous approval email via Gmail SMTP SSL upon account activation."""
+    if getattr(instance, '_became_active', False) and instance.email:
+        send_account_approved_email(instance)
+```
+
 ---
 
 ### 5.2.6 Atlan RAG Triad Benchmarking and Evaluation Engine
@@ -721,9 +749,9 @@ The testing process follows a structured roadmap that spans Unit Testing, Integr
 | **Test Case ID** | TC-11 |
 | **Test Name** | User Registration & Administrative Approval Workflow |
 | **Preconditions** | User database initialized; Django backend and React frontend running. |
-| **Test Steps** | 1. Navigate to `/register`; enter username `newuser`, email `new@sme.co`, password, and select role `Analyst`.<br>2. Submit registration form.<br>3. Immediately attempt login with `newuser` credentials on `/login`.<br>4. Log into `/admin/users` as Administrator `emmar`; inspect "Pending Approvals" tab.<br>5. Click "Approve" button.<br>6. Re-attempt login with `newuser` credentials. |
-| **Expected Result** | Step 2 returns HTTP 201 with `status: pending_approval`. Step 3 returns HTTP 403 with message: *"Your account is pending administrator approval."* Step 4 shows `newuser` in amber badge. Step 5 sets `is_active=True`. Step 6 successfully logs in and issues JWT. |
-| **Pass Criteria** | Inactive accounts strictly blocked from system access until explicitly approved by an administrator in the UI. |
+| **Test Steps** | 1. Navigate to `/register`; enter username `newuser`, email `new@sme.co`, password, and select role `Analyst`.<br>2. Submit registration form.<br>3. Immediately attempt login with `newuser` credentials on `/login`.<br>4. Log into `/admin/users` as Administrator `emmar`; inspect "Pending Approvals" tab.<br>5. Click "Approve" button.<br>6. Verify receipt of automated approval notification email at `new@sme.co`.<br>7. Re-attempt login with `newuser` credentials. |
+| **Expected Result** | Step 2 returns HTTP 201 with `status: pending_approval`. Step 3 returns HTTP 403 with message: *"Your account is pending administrator approval."* Step 4 shows `newuser` in amber badge. Step 5 sets `is_active=True`. Step 6 receives HTML approval email with assigned role and login link. Step 7 successfully logs in and issues JWT. |
+| **Pass Criteria** | Inactive accounts strictly blocked until approved; approval triggers automated confirmation email to user's registered inbox; login permitted immediately following activation. |
 | **Fail Criteria** | Inactive user can obtain JWT token; registration automatically activates user without approval. |
 
 ```
@@ -799,7 +827,7 @@ All thirteen functional and generic test cases were executed systematically agai
 | **TC-08** | ReAct Multi-Tool Execution Loop | **PASS** | 2,410 ms | Executed sequential SQL and RAG queries; unified multi-source response. |
 | **TC-09** | Multi-Tenant Data Isolation | **PASS** | 0% Data Leakage | Strict `sme_id` scoping in ChromaDB and SQL queries prevented cross-tenant access. |
 | **TC-10** | User Authentication & RBAC | **PASS** | 85 ms | JWT returned with custom role claim; unauthorized routes restricted. |
-| **TC-11** | User Registration & Admin Approval | **PASS** | 110 ms | Inactive user blocked with HTTP 403; one-click admin approval granted access. |
+| **TC-11** | User Registration & Admin Approval | **PASS** | 110 ms | Inactive user blocked with HTTP 403; one-click admin approval granted access and automatically dispatched confirmation email to user's registered inbox. |
 | **TC-12** | File Validation & Payload Restrictions | **PASS** | Instantaneous | Blocked `.exe` file upload with user-facing validation warning. |
 | **TC-13** | CORS & Network Fault Recovery | **PASS** | Instantaneous | `django-cors-headers` verified; network dropouts handled gracefully. |
 
@@ -904,6 +932,9 @@ flowchart TD
     LangGraphAgent -->|OpenAI-Compatible API| LMStudio
     LangGraphAgent -.->|HTTPS Fallback| CloudLLM
 ```
+
+*(High-resolution publication image available at: [`diagrams/Figure_5_18_System_Architecture.png`](diagrams/Figure_5_18_System_Architecture.png))*
+
 *Figure 5.18: Physical deployment architecture and container data flow.*
 
 ---
@@ -1028,6 +1059,9 @@ flowchart LR
     DocFiles --> DocParser --> ChromaStore
     CSVFiles --> DBSeeder --> RelationalStore
 ```
+
+*(High-resolution publication image available at: [`diagrams/Figure_5_19_Data_Migration.png`](diagrams/Figure_5_19_Data_Migration.png))*
+
 *Figure 5.19: Dual data migration and transformation workflow.*
 
 ### 5.5.1 Unstructured Data Ingestion

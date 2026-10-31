@@ -12,4 +12,4 @@ class ChatSessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatSession
         fields = ['id', 'user', 'sme', 'title', 'created_at', 'updated_at', 'messages']
-        read_only_fields = ['user']
+        read_only_fields = ['user', 'sme']

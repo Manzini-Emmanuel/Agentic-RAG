@@ -1,13 +1,20 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import MessageBubble from "./MessageBubble";
 import apiClient from "../api/client";
+
+const EXAMPLE_PROMPTS = [
+  "Summarise the key points in our uploaded documents",
+  "What were our total sales this month?",
+  "Which products sold the most?",
+];
 
 const ChatWindow = ({ sessionId, onSessionCreated }) => {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState("");
   const [isThinking, setIsThinking] = useState(false);
-  const [smeId] = useState("00000000-0000-0000-0000-000000000000"); // Mock SME ID
+
   const scrollRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     if (sessionId) {
@@ -46,9 +53,9 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
       
       // If no session exists, create one first
       if (!currentSessionId) {
+          // The server attaches the signed-in user's business to the session.
           const sessionRes = await apiClient.post("chat/sessions/", {
               title: userMessage.content.substring(0, 50),
-              sme_id: smeId
           });
           currentSessionId = sessionRes.data.id;
           if (onSessionCreated) onSessionCreated(currentSessionId);
@@ -69,10 +76,12 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
         role: "assistant",
         content: assistant_message.content || "I couldn't generate a response.",
         metadata: {
-          intent: result.intent,
-          sql_generated: result.sql_generated,
-          confidence: result.confidence,
-          latency_ms: result.latency_ms,
+          intent: result?.intent,
+          sql_generated: result?.sql_generated,
+          sources: result?.sources,
+          confidence: result?.confidence,
+          latency_ms: result?.latency_ms,
+          follow_up: result?.follow_up,
         },
       };
       setMessages((prev) => [...prev, agentMessage]);
@@ -91,6 +100,8 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
       ]);
     } finally {
       setIsThinking(false);
+      // The input is disabled while waiting, which drops focus. Give it back.
+      setTimeout(() => inputRef.current?.focus(), 0);
     }
   };
 
@@ -100,70 +111,76 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
     <div className="flex flex-col w-full h-full relative">
       {/* Messages Area - only show if there are messages */}
       {hasMessages ? (
-        <div 
+        <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto px-4 pb-32 pt-10 no-scrollbar"
+          role="log"
+          aria-live="polite"
+          aria-label="Conversation"
+          tabIndex={0}
+          className="flex-1 overflow-y-auto px-1 sm:px-4 pb-32 pt-10 no-scrollbar"
         >
           <div className="max-w-3xl mx-auto flex flex-col gap-6">
             {messages.map((msg) => (
-              <MessageBubble key={msg.id} message={msg} />
+              <MessageBubble 
+                key={msg.id} 
+                message={msg} 
+                onFollowUpClick={(suggestion) => setInputText(suggestion)} 
+              />
             ))}
             
             {isThinking && (
               <div className="flex w-full justify-start animate-fade-in">
-                <div className="flex items-center gap-3 text-white/50">
+                <div className="flex items-center gap-3 text-white/60">
                   <div className="w-8 h-8 rounded-full bg-[#202222] border border-[#2D2F2F] flex items-center justify-center">
-                    <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
                   </div>
-                  <span className="text-sm">Thinking...</span>
+                  <span className="text-sm" role="status">Thinking…</span>
                 </div>
               </div>
             )}
           </div>
         </div>
       ) : (
-        /* Empty State / Center Logo */
-        <div className="flex-1 flex flex-col items-center justify-center pb-40">
-          <h1 className="text-4xl font-serif tracking-tight mb-8">SME Agent</h1>
+        /* Empty state: title above the centred input bar */
+        <div className="flex-1 flex flex-col items-center justify-center pb-56 px-4 text-center">
+          <h1 className="text-3xl sm:text-4xl font-serif tracking-tight mb-3">SME Agent</h1>
+          <p className="text-white/60 text-sm sm:text-base max-w-md">
+            Ask about your documents or your sales figures. Every answer shows where it came from.
+          </p>
         </div>
       )}
 
       {/* Input Bar Area */}
-      <div className={`absolute left-0 right-0 px-4 transition-all duration-500 ease-in-out ${hasMessages ? 'bottom-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A] to-transparent pt-10 pb-6' : 'bottom-1/2 translate-y-1/2'}`}>
+      <div className={`absolute left-0 right-0 px-1 sm:px-4 transition-all duration-500 ease-in-out ${hasMessages ? 'bottom-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A] to-transparent pt-10 pb-2 sm:pb-6' : 'bottom-1/2 translate-y-1/2'}`}>
         <div className="max-w-3xl mx-auto">
           <form 
             onSubmit={handleSubmit} 
-            className="w-full bg-[#202222] border border-[#2D2F2F] focus-within:border-[#3D3F3F] rounded-[24px] shadow-lg transition-all"
+            className="w-full bg-[#202222] border border-[#2D2F2F] focus-within:border-blue-400/60 rounded-[24px] shadow-lg transition-colors"
           >
             <div className="flex flex-col">
               <input
+                ref={inputRef}
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 disabled={isThinking}
-                placeholder="Ask anything..."
-                className="w-full bg-transparent text-white text-lg px-6 pt-5 pb-3 focus:outline-none placeholder-white/40"
+                placeholder="Ask about your documents or sales data"
+                aria-label="Message"
+                className="w-full bg-transparent text-white text-base sm:text-lg px-4 sm:px-6 pt-5 pb-3 focus:outline-none placeholder-white/50"
               />
               <div className="flex items-center justify-between px-3 pb-3">
-                <div className="flex items-center gap-2">
-                  <button 
-                    type="button" 
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white/5 text-white/60 hover:text-white transition-colors text-sm font-medium"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    Focus
-                  </button>
-                </div>
-                
+                <p className="hidden sm:block px-3 text-xs text-white/60">
+                  Answers draw on your uploaded documents and business data.
+                </p>
+
                 <button
                   type="submit"
+                  aria-label="Send message"
                   disabled={!inputText.trim() || isThinking}
-                  className={`p-2 rounded-full flex items-center justify-center transition-colors
+                  className={`ml-auto w-11 h-11 rounded-full flex items-center justify-center transition-colors
                     ${
                       !inputText.trim() || isThinking
                         ? "bg-white/10 text-white/30 cursor-not-allowed"
@@ -175,6 +192,7 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
+                    aria-hidden="true"
                   >
                     <path
                       strokeLinecap="round"
@@ -187,6 +205,28 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
               </div>
             </div>
           </form>
+
+          {!hasMessages && (
+            <div className="mt-4">
+              <p className="text-xs text-white/60 mb-2 px-1">Try asking</p>
+              <ul className="flex flex-wrap gap-2">
+                {EXAMPLE_PROMPTS.map((prompt) => (
+                  <li key={prompt}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInputText(prompt);
+                        inputRef.current?.focus();
+                      }}
+                      className="px-3.5 py-2 min-h-11 border border-[#2D2F2F] bg-[#202222] hover:bg-[#2B2D2D] hover:border-white/20 rounded-full text-[13px] text-white/80 hover:text-white transition-colors cursor-pointer text-left"
+                    >
+                      {prompt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </div>

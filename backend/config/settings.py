@@ -134,6 +134,12 @@ DATABASES = {
 
 DEMO_DB_URL = os.getenv('DEMO_DB_URL', 'sqlite:///demo.sqlite3')
 
+# Structured (SQL) data is kept per business: <BUSINESS_DB_DIR>/<sme_id>.sqlite3.
+# Only the business named in DEMO_DB_SME_ID may fall back to DEMO_DB_URL; every
+# other business without its own file has no SQL data (it never sees another's).
+BUSINESS_DB_DIR = os.getenv('BUSINESS_DB_DIR', str(BASE_DIR / 'business_dbs'))
+DEMO_DB_SME_ID = os.getenv('DEMO_DB_SME_ID', '00000000-0000-0000-0000-000000000000')
+
 
 
 # Password validation
@@ -231,3 +237,14 @@ CONFIDENCE_THRESHOLD = float(os.getenv('CONFIDENCE_THRESHOLD', 0.60))
 
 SQL_MAX_ROWS = int(os.getenv('SQL_MAX_ROWS', 1000))
 SQL_TIMEOUT_SECONDS = int(os.getenv('SQL_TIMEOUT_SECONDS', 10))
+
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', 465))
+EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'True').lower() in ('true', '1')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'False').lower() in ('true', '1')
+EMAIL_HOST_USER = os.getenv('EMAIL_USERNAME', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_PASSWORD', '').replace(' ', '')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', f'SME Business Intelligence Agent <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'noreply@smeagent.local')
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')

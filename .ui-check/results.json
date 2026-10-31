@@ -1,0 +1,490 @@
+{
+  "results": [
+    {
+      "page": "login",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "register",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "chat-empty",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-metrics",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-documents",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-upload",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "count": 1,
+          "sample": [
+            "#document-file"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-businesses",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-users",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-audit",
+      "width": 320,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chat-drawer-closes-after-select",
+      "width": 320,
+      "drawerStillVisible": false
+    },
+    {
+      "page": "chat-conversation",
+      "width": 320,
+      "overflowPx": 0,
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".p-4.overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chat-drawer-open",
+      "width": 320,
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".p-4.overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "login",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "register",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "chat-empty",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            "kbd:nth-child(1)"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-metrics",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-documents",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-upload",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "count": 1,
+          "sample": [
+            "#document-file"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-businesses",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-users",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-audit",
+      "width": 768,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chat-conversation",
+      "width": 768,
+      "overflowPx": 0,
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            "kbd:nth-child(1)"
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".p-4.overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "login",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "register",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "chat-empty",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            "kbd:nth-child(1)"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-metrics",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-documents",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-upload",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "count": 1,
+          "sample": [
+            "#document-file"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-businesses",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-users",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-audit",
+      "width": 1024,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "help": "Scrollable region must have keyboard access",
+          "count": 1,
+          "sample": [
+            ".overflow-x-auto"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "chat-conversation",
+      "width": 1024,
+      "overflowPx": 0,
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            "kbd:nth-child(1)"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "login",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "register",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "chat-empty",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            "kbd:nth-child(1)"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-metrics",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-documents",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-upload",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "count": 1,
+          "sample": [
+            "#document-file"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-businesses",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "admin-users",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".bg-green-600"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "admin-audit",
+      "width": 1440,
+      "overflowPx": 0,
+      "escaping": [],
+      "axe": []
+    },
+    {
+      "page": "chat-conversation",
+      "width": 1440,
+      "overflowPx": 0,
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            "kbd:nth-child(1)"
+          ]
+        }
+      ]
+    }
+  ],
+  "consoleErrors": []
+}

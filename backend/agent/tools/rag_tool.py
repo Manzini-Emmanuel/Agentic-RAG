@@ -5,17 +5,21 @@ from agent.rag.retriever import get_hybrid_retriever
 
 class RagInput(BaseModel):
     query: str = Field(description="The natural language query to search documents for.")
-    sme_id: str = Field(description="The uuid of the SME context to filter documents by.")
 
 class RagSearchTool(BaseTool):
     name: str = "rag_search"
     description: str = "Use this tool to search unstructured business documents like PDF policies, invoices, or manual reports that belong to the SME."
     args_schema: type[BaseModel] = RagInput
+    # Set by the server when the agent is built. It is deliberately not part of
+    # args_schema, so the model (and therefore the user) cannot choose a business.
+    sme_id: str = ""
 
-    def _run(self, query: str, sme_id: str) -> str:
+    def _run(self, query: str) -> str:
+        if not self.sme_id:
+            return "No business is selected, so no documents can be searched."
         try:
             # Retrieve documents using the hybrid (dense + sparse BM25) retriever
-            retriever = get_hybrid_retriever(sme_id)
+            retriever = get_hybrid_retriever(self.sme_id)
             results = retriever.invoke(query)
         except Exception as e:
             return f"Failed to retrieve documents: {e}"
@@ -28,9 +32,8 @@ class RagSearchTool(BaseTool):
         for i, doc in enumerate(results):
             source = doc.metadata.get('filename', 'Unknown Source')
             context.append(f"--- Document {i+1} ({source}) ---\n{doc.page_content}\n")
-            
+
         return "\n".join(context)
 
-    def _arun(self, query: str, sme_id: str):
+    def _arun(self, query: str):
         raise NotImplementedError("rag_search does not support async yet")
-

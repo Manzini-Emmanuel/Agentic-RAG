@@ -5,6 +5,7 @@ from .models import ChatSession, ChatMessage
 from .serializers import ChatSessionSerializer, ChatMessageSerializer
 from rest_framework.decorators import action
 from agent.orchestrator import process_query
+from apps.accounts.tenancy import get_user_sme, NO_BUSINESS_MESSAGE
 
 class ChatSessionViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
@@ -13,9 +14,17 @@ class ChatSessionViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return ChatSession.objects.filter(user=self.request.user)
 
+    def create(self, request, *args, **kwargs):
+        if get_user_sme(request.user) is None:
+            return Response(
+                {"error": NO_BUSINESS_MESSAGE},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer):
-        sme_id = self.request.data.get('sme_id')
-        serializer.save(user=self.request.user, sme_id=sme_id)
+        # The business always comes from the user's account, never from the request.
+        serializer.save(user=self.request.user, sme=get_user_sme(self.request.user))
 
     @action(detail=True, methods=['post'])
     def message(self, request, pk=None):

@@ -15,6 +15,7 @@ import apiClient from '../../api/client';
 
 const UsersAdmin = () => {
     const [users, setUsers] = useState([]);
+    const [smes, setSmes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
@@ -23,7 +24,11 @@ const UsersAdmin = () => {
 
     const fetchUsers = async () => {
         try {
-            const response = await apiClient.get('/auth/admin/users/');
+            const [response, smeResponse] = await Promise.all([
+                apiClient.get('/auth/admin/users/'),
+                apiClient.get('/core/smes/'),
+            ]);
+            setSmes(smeResponse.data);
             const formattedUsers = response.data.map(user => {
                 let roleName = 'Staff';
                 if (user.role === 'admin' || user.is_superuser) roleName = 'Administrator';
@@ -37,6 +42,7 @@ const UsersAdmin = () => {
                     email: user.email,
                     role: roleName,
                     rawRole: user.role,
+                    smeId: user.sme?.id || '',
                     is_active: user.is_active,
                     status: user.is_active ? 'Active' : 'Pending Approval',
                     lastLogin: user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never',
@@ -65,7 +71,7 @@ const UsersAdmin = () => {
         try {
             await apiClient.patch(`/auth/admin/users/${userId}/`, { is_active: true });
             setUsers(users.map(u => u.id === userId ? { ...u, is_active: true, status: 'Active' } : u));
-            showNotification(`Approved ${username}! They can now log in.`);
+            showNotification(`Approved ${username}! An approval confirmation email has been sent to their inbox.`);
         } catch (err) {
             console.error('Approval failed:', err);
             alert('Failed to approve user. Please try again.');
@@ -85,6 +91,18 @@ const UsersAdmin = () => {
         } catch (err) {
             console.error('Status update failed:', err);
             alert('Failed to update user status.');
+        }
+    };
+
+    const handleSmeChange = async (userId, smeId, username) => {
+        try {
+            await apiClient.patch(`/auth/admin/users/${userId}/`, { sme_id: smeId || null });
+            setUsers(users.map(u => u.id === userId ? { ...u, smeId } : u));
+            const name = smes.find(s => s.id === smeId)?.name;
+            showNotification(name ? `${username} now belongs to ${name}.` : `${username} is no longer assigned to a business.`);
+        } catch (err) {
+            console.error('Business update failed:', err);
+            alert(err.response?.data?.detail || 'Failed to update business.');
         }
     };
 
@@ -138,21 +156,22 @@ const UsersAdmin = () => {
             {/* Header & Controls */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">User Management & Approvals</h1>
+                    <h1 className="text-3xl font-semibold text-white tracking-tight">User Management & Approvals</h1>
                     <p className="text-gray-400 mt-1">Review registrations, approve new users, and assign system roles.</p>
                 </div>
                 
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <div className="relative flex-1 sm:w-64">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <Search size={16} className="text-gray-500" />
+                            <Search size={16} className="text-gray-400" aria-hidden="true" />
                         </div>
                         <input
                             type="text"
-                            placeholder="Search name, email, role..."
+                            placeholder="Search name, email, role"
+                            aria-label="Search users"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder-gray-500 text-sm"
+                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:border-blue-400/60 transition-colors placeholder-gray-400 text-sm"
                         />
                     </div>
                 </div>
@@ -192,7 +211,7 @@ const UsersAdmin = () => {
                     <div className="p-3 bg-amber-500/10 text-amber-400 rounded-lg relative">
                         <Clock size={24} />
                         {pendingCount > 0 && (
-                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-500 rounded-full animate-ping" />
+                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full" />
                         )}
                     </div>
                     <div>
@@ -232,6 +251,7 @@ const UsersAdmin = () => {
                             <tr>
                                 <th className="px-6 py-4">User</th>
                                 <th className="px-6 py-4">Role</th>
+                                <th className="px-6 py-4">Business</th>
                                 <th className="px-6 py-4">Status</th>
                                 <th className="px-6 py-4">Registered</th>
                                 <th className="px-6 py-4">Last Login</th>
@@ -241,7 +261,7 @@ const UsersAdmin = () => {
                         <tbody className="divide-y divide-[#2A2A2A]">
                             {filteredUsers.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="px-6 py-10 text-center text-gray-500">
+                                    <td colSpan={7} className="px-6 py-10 text-center text-gray-400">
                                         No users matching the selected filters.
                                     </td>
                                 </tr>
@@ -251,12 +271,12 @@ const UsersAdmin = () => {
                                         {/* User Identity */}
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center gap-3">
-                                                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-700 to-indigo-800 flex items-center justify-center text-white font-bold uppercase shadow-sm">
+                                                <div className="h-10 w-10 rounded-full bg-[#2B2D2D] border border-[#3D3F3F] flex items-center justify-center text-white font-semibold uppercase">
                                                     {user.username.charAt(0)}
                                                 </div>
                                                 <div>
                                                     <div className="font-medium text-gray-200">{user.username}</div>
-                                                    <div className="text-gray-500 text-xs">{user.email}</div>
+                                                    <div className="text-gray-400 text-xs">{user.email}</div>
                                                 </div>
                                             </div>
                                         </td>
@@ -266,12 +286,28 @@ const UsersAdmin = () => {
                                             <select
                                                 value={user.role}
                                                 onChange={(e) => handleRoleChange(user.id, e.target.value, user.username)}
+                                                aria-label={`Role for ${user.username}`}
                                                 className="bg-[#262626] border border-[#3A3A3A] text-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                                             >
                                                 <option value="Staff">Staff</option>
                                                 <option value="Analyst">Analyst</option>
                                                 <option value="Manager">Manager</option>
                                                 <option value="Administrator">Administrator</option>
+                                            </select>
+                                        </td>
+
+                                        {/* Business Assignment */}
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <select
+                                                value={user.smeId}
+                                                onChange={(e) => handleSmeChange(user.id, e.target.value, user.username)}
+                                                aria-label={`Business for ${user.username}`}
+                                                className="bg-[#262626] border border-[#3A3A3A] text-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer max-w-[180px]"
+                                            >
+                                                <option value="">Not assigned</option>
+                                                {smes.map((sme) => (
+                                                    <option key={sme.id} value={sme.id}>{sme.name}</option>
+                                                ))}
                                             </select>
                                         </td>
 
@@ -329,10 +365,11 @@ const UsersAdmin = () => {
                                                 {/* Delete User */}
                                                 <button
                                                     onClick={() => handleDelete(user.id, user.username)}
-                                                    className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-[#2A2A2A] rounded-lg transition-colors"
+                                                    className="p-1.5 text-gray-400 hover:text-red-400 hover:bg-[#2A2A2A] rounded-lg transition-colors"
                                                     title="Delete user"
+                                                    aria-label={`Delete user ${user.username}`}
                                                 >
-                                                    <Trash2 size={16} />
+                                                    <Trash2 size={16} aria-hidden="true" />
                                                 </button>
                                             </div>
                                         </td>

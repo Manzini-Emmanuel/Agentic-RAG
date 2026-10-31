@@ -2,14 +2,50 @@ import logging
 from django.utils import timezone
 from datetime import timedelta
 from collections import defaultdict
+from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
 from apps.core.models import QueryLog, SME, EvaluationRun
 from apps.documents.models import Document
 from agent.evals.evaluator import run_rag_evaluation
+from agent.sql.schema import has_business_data
 
 logger = logging.getLogger(__name__)
+
+
+class SMEListView(APIView):
+    """
+    GET  /api/core/smes/  Lists the SME tenants with document and member counts.
+    POST /api/core/smes/  Creates a new SME from {"name": "..."}.
+    Admin-only.
+    """
+    permission_classes = [IsAdminUser]
+
+    @staticmethod
+    def _serialize(sme):
+        return {
+            'id': str(sme.id),
+            'name': sme.name,
+            'created_at': sme.created_at.isoformat(),
+            'document_count': sme.documents.count(),
+            'member_count': sme.members.count(),
+            'has_sql_data': has_business_data(sme.id),
+        }
+
+    def get(self, request):
+        smes = SME.objects.order_by('name')
+        return Response([self._serialize(s) for s in smes])
+
+    def post(self, request):
+        name = (request.data.get('name') or '').strip()
+        if not name:
+            return Response({'detail': 'A business name is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(name) > 255:
+            return Response({'detail': 'The name must be 255 characters or fewer.'}, status=status.HTTP_400_BAD_REQUEST)
+        if SME.objects.filter(name__iexact=name).exists():
+            return Response({'detail': 'A business with this name already exists.'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(self._serialize(SME.objects.create(name=name)), status=status.HTTP_201_CREATED)
 
 
 class MetricsView(APIView):

@@ -48,5 +48,6 @@ except Exception as e:
 # Check the SQL schema introspection
 print("\n=== SQL Schema Introspection ===")
 from agent.sql.schema import introspect_schema
-schema = introspect_schema()
+from django.conf import settings
+schema = introspect_schema(settings.DEMO_DB_SME_ID)
 print(schema)

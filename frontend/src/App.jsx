@@ -10,6 +10,7 @@ import Ingestion from './pages/Ingestion';
 import AdminLayout from './components/admin/AdminLayout';
 import DocumentsAdmin from './pages/admin/DocumentsAdmin';
 import UsersAdmin from './pages/admin/UsersAdmin';
+import BusinessesAdmin from './pages/admin/BusinessesAdmin';
 import AuditLogAdmin from './pages/admin/AuditLogAdmin';
 import MetricsAdmin from './pages/admin/MetricsAdmin';
 
@@ -45,15 +46,8 @@ function App() {
                     } 
                 />
                 
-                {/* Legacy Ingestion Route - Keeping for backward compatibility if needed */}
-                <Route 
-                    path="/ingestion" 
-                    element={
-                        <ProtectedRoute adminOnly={true}>
-                            <Ingestion />
-                        </ProtectedRoute>
-                    } 
-                />
+                {/* Legacy route, kept so old links still work */}
+                <Route path="/ingestion" element={<Navigate to="/admin/upload" replace />} />
 
                 {/* New Admin Dashboard Routes */}
                 <Route 
@@ -67,6 +61,8 @@ function App() {
                     <Route index element={<Navigate to="/admin/metrics" replace />} />
                     <Route path="metrics" element={<MetricsAdmin />} />
                     <Route path="documents" element={<DocumentsAdmin />} />
+                    <Route path="upload" element={<Ingestion />} />
+                    <Route path="businesses" element={<BusinessesAdmin />} />
                     <Route path="users" element={<UsersAdmin />} />
                     <Route path="audit-log" element={<AuditLogAdmin />} />
                 </Route>
