@@ -34,12 +34,37 @@ def extract_text_from_file(file_obj, filename):
         df = pd.read_csv(io.BytesIO(file_bytes))
         return df.to_csv(index=False)
         
-    elif ext == '.xlsx':
+    elif ext in ('.xlsx', '.xls'):
         df = pd.read_excel(io.BytesIO(file_bytes))
         return df.to_csv(index=False)
         
+    elif ext in ('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff', '.tif'):
+        # Process image / picture files via PyMuPDF + OCR
+        try:
+            clean_fmt = ext.lstrip('.').lower()
+            if clean_fmt == 'jpg':
+                clean_fmt = 'jpeg'
+            img_doc = fitz.open(stream=file_bytes, filetype=clean_fmt)
+            pdf_bytes = img_doc.convert_to_pdf()
+            pdf_doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+            extracted = ""
+            for page in pdf_doc:
+                try:
+                    tp = page.get_textpage_ocr(language='eng')
+                    page_text = page.get_text(textpage=tp)
+                    if page_text:
+                        extracted += page_text + "\n"
+                except Exception as ocr_err:
+                    pass
+            extracted = extracted.strip()
+            if not extracted:
+                extracted = f"Image document: {filename} (Picture ingested; no text detected in visual contents)."
+            return extracted
+        except Exception as img_err:
+            return f"Image document: {filename}."
+
     else:
-        raise ValueError(f"Unsupported file extension: {ext}")
+        raise ValueError(f"Unsupported file extension: {ext}. Only documents and pictures are supported.")
 
 def ingest_document(file_obj, document_instance):
     """

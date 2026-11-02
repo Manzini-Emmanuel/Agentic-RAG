@@ -772,14 +772,14 @@ The testing process follows a structured roadmap that spans Unit Testing, Integr
 | **Test Name** | File Type Validation and Malformed Payload Rejection |
 | **Preconditions** | React upload interface active. |
 | **Test Steps** | 1. Attempt to upload an executable binary (`malicious_payload.exe`).<br>2. Attempt to upload a 50MB oversized file.<br>3. Attempt to upload an empty (0-byte) file. |
-| **Expected Result** | Client-side validation blocks unsupported formats; server-side serializer rejects MIME types other than PDF, XLSX, CSV, DOCX; returns HTTP 400 Bad Request with descriptive error. |
-| **Pass Criteria** | System safely rejects invalid files; displays clear warning alert to user; prevents server storage saturation. |
-| **Fail Criteria** | Server accepts `.exe` file; unhandled 500 error on 0-byte file; server out-of-memory crash. |
+| **Expected Result** | Client-side validation blocks unsupported formats; server-side serializer restricts uploads exclusively to documents (.pdf, .docx, .doc, .txt, .csv, .xlsx, .xls) and pictures (.png, .jpg, .jpeg, .webp, .bmp, .tiff, .svg); returns graceful HTTP 400 Bad Request with descriptive error for executables, scripts, and binaries. |
+| **Pass Criteria** | System safely accepts documents and pictures while strictly rejecting binaries and scripts; displays clear warning alert to user; prevents server storage saturation. |
+| **Fail Criteria** | Server accepts `.exe` or script file; unhandled 500 error on 0-byte file; server out-of-memory crash. |
 
 ```
 +-----------------------------------------------------------------------------+
 | [SCREENSHOT PLACEHOLDER 5.15]: Upload Component displaying red validation    |
-| alert: 'Invalid file format. Only PDF, XLSX, CSV, and DOCX are supported.'  |
+| alert: 'Invalid file format. Only documents and pictures are permitted.'     |
 +-----------------------------------------------------------------------------+
 ```
 *Figure 5.15: File upload validation alert modal.*

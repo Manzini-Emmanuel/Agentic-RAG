@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from "react";
-import { CheckCircle2, AlertCircle, UploadCloud } from "lucide-react";
+import { CheckCircle2, AlertCircle, UploadCloud, FileText, Image as ImageIcon } from "lucide-react";
 import apiClient from "../api/client";
 
-const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".txt", ".csv", ".xlsx"];
+const ALLOWED_DOCUMENTS = [".pdf", ".docx", ".doc", ".txt", ".csv", ".xlsx", ".xls"];
+const ALLOWED_PICTURES = [".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif", ".svg"];
+const ALLOWED_EXTENSIONS = [...ALLOWED_DOCUMENTS, ...ALLOWED_PICTURES];
 
 const fieldClass =
   "w-full bg-[#191A1A] border border-[#2D2F2F] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-400/60 transition-colors";
@@ -11,6 +13,11 @@ const labelClass = "block text-xs font-medium text-white/70 mb-1.5";
 const getExtension = (name) => {
   const dot = name.lastIndexOf(".");
   return dot === -1 ? "" : name.slice(dot).toLowerCase();
+};
+
+const isPicture = (name) => {
+  const ext = getExtension(name);
+  return ALLOWED_PICTURES.includes(ext);
 };
 
 const extractErrorMessage = (err) => {
@@ -63,14 +70,43 @@ const DocumentUpload = () => {
   const selectFile = (selected) => {
     if (!selected) return;
     const ext = getExtension(selected.name);
+
+    // 1. Strictly allow only documents and pictures
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       setFile(null);
       setUploadStatus({
         type: "error",
-        text: `${ext || "This file type"} is not supported. Use ${ALLOWED_EXTENSIONS.join(", ")}.`,
+        text: `Invalid file format "${ext || "unknown"}". Only documents (${ALLOWED_DOCUMENTS.join(", ")}) and pictures (${ALLOWED_PICTURES.join(", ")}) are permitted. Executable and binary files are rejected.`,
       });
       return;
     }
+
+    // 2. Reject empty files
+    if (selected.size === 0) {
+      setFile(null);
+      setUploadStatus({
+        type: "error",
+        text: `File "${selected.name}" is empty (0 bytes) and cannot be processed.`,
+      });
+      return;
+    }
+
+    // 3. Reject oversized files (> 25MB)
+    if (selected.size > 25 * 1024 * 1024) {
+      const sizeMb = (selected.size / (1024 * 1024)).toFixed(1);
+      setFile(null);
+      setUploadStatus({
+        type: "error",
+        text: `File "${selected.name}" (${sizeMb}MB) exceeds the maximum limit of 25MB.`,
+      });
+      return;
+    }
+
+    // Auto-select "picture" if image file
+    if (isPicture(selected.name) && docType === "invoice") {
+      setDocType("picture");
+    }
+
     setUploadStatus(null);
     setFile(selected);
   };
@@ -104,7 +140,7 @@ const DocumentUpload = () => {
       const chunks = response.data.vector_ids?.length ?? 0;
       setUploadStatus({
         type: "success",
-        text: `${file.name} was processed into ${chunks} ${chunks === 1 ? "chunk" : "chunks"}.`,
+        text: `${file.name} was successfully processed and indexed into ${chunks} ${chunks === 1 ? "chunk" : "chunks"}.`,
       });
       setFile(null);
     } catch (err) {
@@ -120,7 +156,7 @@ const DocumentUpload = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="doc-type" className={labelClass}>
-            Document type
+            Category / Type
           </label>
           <select
             id="doc-type"
@@ -128,10 +164,11 @@ const DocumentUpload = () => {
             onChange={(e) => setDocType(e.target.value)}
             className={`${fieldClass} cursor-pointer`}
           >
-            <option value="invoice">Invoice</option>
-            <option value="report">Report</option>
-            <option value="policy">Policy</option>
-            <option value="other">Other</option>
+            <option value="invoice">Invoice / Receipt</option>
+            <option value="report">Report / Statement</option>
+            <option value="policy">Policy / Agreement</option>
+            <option value="picture">Picture / Scanned Document</option>
+            <option value="other">Other Document</option>
           </select>
         </div>
         <div>
@@ -177,7 +214,7 @@ const DocumentUpload = () => {
           className="sr-only"
           tabIndex={-1}
           onChange={handleChange}
-          accept={ALLOWED_EXTENSIONS.join(",")}
+          accept={`${ALLOWED_EXTENSIONS.join(",")},image/*`}
         />
         <button
           type="button"
@@ -188,21 +225,34 @@ const DocumentUpload = () => {
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`w-full flex flex-col items-center justify-center gap-2 py-8 px-4 rounded-xl border border-dashed text-sm transition-colors cursor-pointer ${
+          className={`w-full flex flex-col items-center justify-center gap-2.5 py-7 px-4 rounded-xl border border-dashed text-sm transition-all cursor-pointer ${
             isDragging
-              ? "border-blue-400/70 bg-blue-500/5 text-white"
-              : "border-[#3D3F3F] bg-[#191A1A] hover:bg-[#2B2D2D] text-white/80"
+              ? "border-blue-400/80 bg-blue-500/10 text-white"
+              : "border-[#3D3F3F] bg-[#191A1A] hover:bg-[#202222] text-white/80"
           }`}
         >
-          <UploadCloud className="w-6 h-6 text-white/60" aria-hidden="true" />
           {file ? (
-            <span className="font-medium text-white break-all">{file.name}</span>
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-10 h-10 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                {isPicture(file.name) ? <ImageIcon className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
+              </div>
+              <span className="font-semibold text-white break-all">{file.name}</span>
+              <span className="text-xs text-white/50">
+                {(file.size / 1024).toFixed(0)} KB • Click to choose a different file
+              </span>
+            </div>
           ) : (
             <>
-              <span className="font-medium">Choose a file or drop it here</span>
-              <span className="text-xs text-white/60">
-                {ALLOWED_EXTENSIONS.join(", ")}
-              </span>
+              <UploadCloud className="w-7 h-7 text-white/50" aria-hidden="true" />
+              <div className="text-center">
+                <span className="font-medium text-white block">Choose a file or drag & drop</span>
+                <span className="text-xs text-white/50 mt-1 block">
+                  Documents (.pdf, .docx, .xlsx, .csv, .txt) & Pictures (.png, .jpg, .webp, .svg)
+                </span>
+                <span className="text-[11px] text-emerald-400/80 mt-1 block">
+                  Max file size: 25MB • Executables and scripts are strictly rejected
+                </span>
+              </div>
             </>
           )}
         </button>
@@ -212,7 +262,7 @@ const DocumentUpload = () => {
         {uploadStatus && (
           <div
             role={uploadStatus.type === "error" ? "alert" : "status"}
-            className={`p-3 rounded-lg text-sm flex items-start gap-2 ${
+            className={`p-3.5 rounded-lg text-sm flex items-start gap-2.5 ${
               uploadStatus.type === "success"
                 ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
                 : "bg-red-500/10 text-red-300 border border-red-500/20"
@@ -223,7 +273,7 @@ const DocumentUpload = () => {
             ) : (
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
             )}
-            <span>{uploadStatus.text}</span>
+            <span className="leading-relaxed">{uploadStatus.text}</span>
           </div>
         )}
       </div>
@@ -243,10 +293,10 @@ const DocumentUpload = () => {
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            Processing…
+            Processing & Indexing…
           </>
         ) : (
-          "Upload"
+          "Upload & Ingest"
         )}
       </button>
     </form>

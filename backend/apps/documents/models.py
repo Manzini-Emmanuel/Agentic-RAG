@@ -8,6 +8,7 @@ class Document(models.Model):
         ('invoice', 'Invoice'),
         ('report', 'Report'),
         ('policy', 'Policy'),
+        ('picture', 'Picture / Receipt'),
         ('other', 'Other'),
     ]
 

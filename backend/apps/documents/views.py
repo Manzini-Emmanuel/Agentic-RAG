@@ -22,7 +22,17 @@ class DocumentUploadView(APIView):
         serializer = DocumentUploadSerializer(data=request.data)
         
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            error_message = "Validation failed"
+            if 'file' in serializer.errors:
+                err_val = serializer.errors['file']
+                error_message = err_val[0] if isinstance(err_val, list) else str(err_val)
+            elif 'sme_id' in serializer.errors:
+                error_message = "Selected Business (SME) was not found."
+            else:
+                for k, v in serializer.errors.items():
+                    error_message = f"{k}: {v[0] if isinstance(v, list) else v}"
+                    break
+            return Response({"error": error_message, "details": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
         
         uploaded_file = serializer.validated_data['file']
         sme_instance = serializer.validated_data['sme_id']
