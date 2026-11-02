@@ -48,7 +48,7 @@ const BusinessesAdmin = () => {
         return (
             <div className="flex items-center justify-center h-64" role="status">
                 <div className="flex flex-col items-center gap-3">
-                    <RefreshCw size={28} className="text-blue-400 animate-spin" aria-hidden="true" />
+                    <RefreshCw size={28} className="text-[#2c7eff] animate-spin" aria-hidden="true" />
                     <span className="text-gray-400 text-sm">Loading businesses…</span>
                 </div>
             </div>
@@ -91,12 +91,12 @@ const BusinessesAdmin = () => {
                         required
                         maxLength={255}
                         placeholder="Business name"
-                        className="flex-1 bg-[#121212] border border-[#2A2A2A] text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-400/60 transition-colors placeholder-gray-400"
+                        className="flex-1 bg-[#121212] border border-[#2A2A2A] text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#2c7eff]/60 transition-colors placeholder-gray-400"
                     />
                     <button
                         type="submit"
                         disabled={isSaving || !name.trim()}
-                        className="flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2c7eff] hover:bg-[#206ee8] text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                         <Plus size={16} aria-hidden="true" />
                         {isSaving ? 'Adding…' : 'Add business'}
@@ -149,7 +149,7 @@ const BusinessesAdmin = () => {
                                     <tr key={sme.id} className="hover:bg-[#222222] transition-colors">
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-[#2A2A2A] rounded-lg text-blue-400">
+                                                <div className="p-2 bg-[#2A2A2A] rounded-lg text-[#2c7eff]">
                                                     <Building2 size={18} aria-hidden="true" />
                                                 </div>
                                                 <span className="font-medium text-gray-200">{sme.name}</span>

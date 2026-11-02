@@ -3,10 +3,10 @@ import { Search, ShieldAlert, Clock, Terminal, RefreshCw, AlertCircle, Database,
 import apiClient from '../../api/client';
 
 const intentBadgeStyle = {
-    sql: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-    rag: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-    hybrid: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-    clarify: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+    sql: 'bg-[#2c7eff]/15 text-[#2c7eff] border-[#2c7eff]/30',
+    rag: 'bg-[#5ba0ff]/15 text-[#5ba0ff] border-[#5ba0ff]/30',
+    hybrid: 'bg-[#8ec5ff]/15 text-[#8ec5ff] border-[#8ec5ff]/30',
+    clarify: 'bg-white/5 text-gray-400 border-white/10',
 };
 
 const statusStyle = {
@@ -16,8 +16,8 @@ const statusStyle = {
 };
 
 const ActionIcon = ({ action }) => {
-    if (action === 'Document Upload') return <FileUp size={14} className="text-emerald-400 flex-shrink-0" />;
-    if (action.startsWith('Agent Query')) return <MessageSquare size={14} className="text-blue-400 flex-shrink-0" />;
+    if (action === 'Document Upload') return <FileUp size={14} className="text-[#2c7eff] flex-shrink-0" />;
+    if (action.startsWith('Agent Query')) return <MessageSquare size={14} className="text-[#2c7eff] flex-shrink-0" />;
     return <Database size={14} className="text-gray-400 flex-shrink-0" />;
 };
 
@@ -80,7 +80,7 @@ const AuditLogAdmin = () => {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-semibold text-white tracking-tight flex items-center gap-3">
-                        <ShieldAlert className="text-blue-400" size={32} aria-hidden="true" />
+                        <ShieldAlert className="text-[#2c7eff]" size={32} aria-hidden="true" />
                         Audit Log
                     </h1>
                     <p className="text-gray-400 mt-1">
@@ -127,7 +127,7 @@ const AuditLogAdmin = () => {
                         onChange={e => setSearch(e.target.value)}
                         placeholder="Search by action, user, resource, or intent…"
                         aria-label="Search audit events"
-                        className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:border-blue-400/60 transition-colors placeholder-gray-400 text-sm"
+                        className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:border-[#2c7eff]/60 transition-colors placeholder-gray-400 text-sm"
                     />
                 </div>
             </div>
@@ -136,7 +136,7 @@ const AuditLogAdmin = () => {
             {loading ? (
                 <div className="flex items-center justify-center h-48">
                     <div className="flex flex-col items-center gap-3">
-                        <RefreshCw size={28} className="text-blue-400 animate-spin" />
+                        <RefreshCw size={28} className="text-[#2c7eff] animate-spin" />
                         <span className="text-gray-400 text-sm">Loading audit events…</span>
                     </div>
                 </div>
@@ -188,7 +188,7 @@ const AuditLogAdmin = () => {
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="px-5 py-3.5 whitespace-nowrap text-blue-400 text-xs font-sans">{log.user}</td>
+                                        <td className="px-5 py-3.5 whitespace-nowrap text-[#2c7eff] text-xs font-sans">{log.user}</td>
                                         <td className="px-5 py-3.5 text-gray-400 text-xs max-w-xs truncate font-sans" title={log.resource}>
                                             {log.resource}
                                         </td>

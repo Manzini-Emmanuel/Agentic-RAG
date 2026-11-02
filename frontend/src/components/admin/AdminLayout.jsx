@@ -70,7 +70,7 @@ const AdminLayout = () => {
                                     flex items-center px-3 py-3 min-h-11 rounded-xl transition-colors duration-200
                                     ${isSidebarOpen ? '' : 'justify-center'}
                                     ${isActive
-                                        ? 'bg-blue-500/10 text-blue-400 ring-1 ring-blue-500/20'
+                                        ? 'bg-[#2c7eff]/10 text-[#2c7eff] ring-1 ring-[#2c7eff]/30'
                                         : 'text-gray-400 hover:bg-[#2A2A2A] hover:text-gray-200'
                                     }
                                 `}

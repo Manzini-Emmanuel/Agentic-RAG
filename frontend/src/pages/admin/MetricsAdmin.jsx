@@ -20,49 +20,49 @@ import {
 } from 'lucide-react';
 import apiClient from '../../api/client';
 
-// ── Intent colour map ──────────────────────────────────────────────────
+// ── Refined Monochromatic Blue Intent Map (Anchored on #2c7eff) ────────
 const INTENT_COLORS = {
-    sql: '#3b82f6',
-    rag: '#10b981',
-    hybrid: '#a855f7',
-    clarify: '#f59e0b',
+    sql: '#2c7eff',
+    rag: '#5ba0ff',
+    hybrid: '#8ec5ff',
+    clarify: '#1a50a2',
 };
 
-const StatCard = ({ icon: Icon, iconColor, bgColor, label, value, sub, subColor }) => (
-    <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-5">
+const StatCard = ({ icon: Icon, label, value, sub }) => (
+    <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-5 hover:border-[#2c7eff]/30 transition-all">
         <div className="flex items-center gap-3 mb-4">
-            <div className={`p-2 ${bgColor} ${iconColor} rounded-lg`}>
+            <div className="p-2.5 bg-[#2c7eff]/10 text-[#2c7eff] border border-[#2c7eff]/20 rounded-xl">
                 <Icon size={20} />
             </div>
             <h3 className="text-gray-400 font-medium text-sm">{label}</h3>
         </div>
         <div className="text-3xl font-semibold text-white tabular-nums">{value}</div>
         {sub && (
-            <div className={`text-sm mt-2 flex items-center gap-1 ${subColor || 'text-gray-400'}`}>
+            <div className="text-sm mt-2 flex items-center gap-1 text-gray-400">
                 {sub}
             </div>
         )}
     </div>
 );
 
-const TriadCard = ({ title, score, description, icon: Icon, color, barColor }) => (
-    <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+const TriadCard = ({ title, score, description, icon: Icon }) => (
+    <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-5 shadow-lg flex flex-col justify-between hover:border-[#2c7eff]/30 transition-all">
         <div>
             <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                    <div className={`p-2 rounded-lg ${color} bg-white/5`}>
+                <div className="flex items-center gap-2.5">
+                    <div className="p-2 bg-[#2c7eff]/10 text-[#2c7eff] border border-[#2c7eff]/20 rounded-lg">
                         <Icon size={18} />
                     </div>
                     <span className="text-xs uppercase font-semibold tracking-wider text-gray-400">{title}</span>
                 </div>
-                <span className="text-2xl font-semibold text-white tabular-nums">{score !== undefined ? `${score}%` : 'N/A'}</span>
+                <span className="text-2xl font-bold text-white tabular-nums">{score !== undefined ? `${score}%` : 'N/A'}</span>
             </div>
             <p className="text-xs text-gray-400 leading-relaxed mb-4">{description}</p>
         </div>
         <div>
-            <div className="w-full bg-[#262626] rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-[#242424] rounded-full h-2.5 overflow-hidden p-[1px]">
                 <div 
-                    className={`h-full rounded-full transition-all duration-500 ${barColor}`} 
+                    className="h-full bg-[#2c7eff] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(44,126,255,0.4)]" 
                     style={{ width: `${Math.min(100, score || 0)}%` }} 
                 />
             </div>
@@ -115,7 +115,7 @@ const MetricsAdmin = () => {
     if (loading) return (
         <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3">
-                <RefreshCw size={32} className="text-blue-400 animate-spin" />
+                <RefreshCw size={32} className="text-[#2c7eff] animate-spin" />
                 <span className="text-gray-400">Loading real metrics…</span>
             </div>
         </div>
@@ -150,13 +150,12 @@ const MetricsAdmin = () => {
     const intentPieData = Object.entries(intent_breakdown || {}).map(([key, val]) => ({
         name: key.toUpperCase(),
         value: val,
-        color: INTENT_COLORS[key] || '#6b7280',
+        color: INTENT_COLORS[key] || '#2c7eff',
     }));
 
-    const latencyPositive = response_trend_ms <= 0;
     const latencyTrendStr = response_trend_ms === 0
-        ? 'No change this week'
-        : `${Math.abs(response_trend_ms)}ms ${response_trend_ms < 0 ? '↓ faster' : '↑ slower'} this week`;
+        ? 'Stable latency this week'
+        : `${Math.abs(response_trend_ms)}ms ${response_trend_ms < 0 ? 'faster' : 'slower'} this week`;
 
     return (
         <div className="space-y-6">
@@ -172,7 +171,7 @@ const MetricsAdmin = () => {
                     <button
                         onClick={runBenchmark}
                         disabled={runningEval}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-colors text-sm font-medium disabled:opacity-50 cursor-pointer"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#2c7eff] hover:bg-[#206ee8] text-white rounded-xl transition-all text-sm font-medium disabled:opacity-50 cursor-pointer shadow-lg shadow-[#2c7eff]/20"
                     >
                         {runningEval ? (
                             <>
@@ -188,7 +187,7 @@ const MetricsAdmin = () => {
                     </button>
                     <button
                         onClick={fetchMetrics}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#1A1A1A] border border-[#2A2A2A] text-gray-300 hover:text-white rounded-xl transition-colors text-sm cursor-pointer"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#1A1A1A] border border-[#2A2A2A] text-gray-300 hover:text-white hover:border-[#2c7eff]/40 rounded-xl transition-all text-sm cursor-pointer"
                     >
                         <RefreshCw size={14} />
                         Refresh
@@ -201,7 +200,7 @@ const MetricsAdmin = () => {
             <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-2xl p-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-white/5 pb-4">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-blue-500/10 text-blue-400 rounded-xl border border-blue-500/20">
+                        <div className="p-2.5 bg-[#2c7eff]/10 text-[#2c7eff] rounded-xl border border-[#2c7eff]/20">
                             <Sparkles size={22} />
                         </div>
                         <div>
@@ -229,32 +228,24 @@ const MetricsAdmin = () => {
                                 score={latest_eval.faithfulness}
                                 description="Measures factual consistency against retrieved documents (Zero Hallucination)."
                                 icon={ShieldCheck}
-                                color="text-green-400"
-                                barColor="bg-green-500"
                             />
                             <TriadCard
                                 title="Context Relevance"
                                 score={latest_eval.context_relevance}
                                 description="Measures retrieval precision & signal-to-noise ratio in ChromaDB chunks."
                                 icon={Target}
-                                color="text-blue-400"
-                                barColor="bg-blue-500"
                             />
                             <TriadCard
                                 title="Answer Relevance"
                                 score={latest_eval.answer_relevance}
                                 description="Measures how directly the response addresses the SME user query."
                                 icon={CheckCircle2}
-                                color="text-purple-400"
-                                barColor="bg-purple-500"
                             />
                             <TriadCard
                                 title="Overall Triad Score"
                                 score={latest_eval.overall_score}
                                 description={`Composite quality score across ${latest_eval.test_cases_count} Golden SME test cases.`}
                                 icon={Sparkles}
-                                color="text-amber-400"
-                                barColor="bg-amber-500"
                             />
                         </div>
 
@@ -289,17 +280,19 @@ const MetricsAdmin = () => {
                                             {latest_eval.results.map((r, i) => (
                                                 <tr key={i} className="hover:bg-[#222]">
                                                     <td className="px-4 py-2.5 font-mono text-gray-400">{r.id}</td>
-                                                    <td className="px-4 py-2.5 font-semibold text-blue-400">{r.category}</td>
+                                                    <td className="px-4 py-2.5 font-semibold text-[#2c7eff]">{r.category}</td>
                                                     <td className="px-4 py-2.5 text-gray-200 max-w-xs truncate" title={r.query}>{r.query}</td>
                                                     <td className="px-4 py-2.5">
                                                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                                            r.intent_match ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+                                                            r.intent_match 
+                                                                ? 'bg-[#2c7eff]/15 text-[#2c7eff] border border-[#2c7eff]/30' 
+                                                                : 'bg-white/5 text-gray-400 border border-white/10'
                                                         }`}>
                                                             {r.detected_intent.toUpperCase()}
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-2.5 text-green-400 font-medium">{r.faithfulness}%</td>
-                                                    <td className="px-4 py-2.5 text-blue-400 font-medium">{r.context_relevance}%</td>
+                                                    <td className="px-4 py-2.5 text-white font-medium">{r.faithfulness}%</td>
+                                                    <td className="px-4 py-2.5 text-[#2c7eff] font-medium">{r.context_relevance}%</td>
                                                     <td className="px-4 py-2.5 text-gray-400">{r.latency_ms}ms</td>
                                                 </tr>
                                             ))}
@@ -315,7 +308,7 @@ const MetricsAdmin = () => {
                         <button
                             onClick={runBenchmark}
                             disabled={runningEval}
-                            className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md cursor-pointer"
+                            className="px-5 py-2 bg-[#2c7eff] hover:bg-[#206ee8] text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-[#2c7eff]/20 cursor-pointer"
                         >
                             Run First Evaluation Benchmark
                         </button>
@@ -327,34 +320,24 @@ const MetricsAdmin = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatCard
                     icon={Activity}
-                    iconColor="text-blue-400"
-                    bgColor="bg-blue-500/10"
                     label="Total Queries"
                     value={total_queries.toLocaleString()}
-                    sub={<><span>{queries_trend}</span><span className="text-gray-400 ml-1">vs last 7 days</span></>}
-                    subColor={parseFloat(queries_trend) >= 0 ? 'text-green-400' : 'text-red-400'}
+                    sub={<><span className="text-[#2c7eff] font-medium">{queries_trend}</span><span className="text-gray-400 ml-1">vs last 7 days</span></>}
                 />
                 <StatCard
                     icon={Zap}
-                    iconColor="text-yellow-400"
-                    bgColor="bg-yellow-500/10"
                     label="Avg Response Time"
                     value={`${avg_response_time_ms.toLocaleString()}ms`}
-                    sub={latencyTrendStr}
-                    subColor={latencyPositive ? 'text-green-400' : 'text-red-400'}
+                    sub={<span>{latencyTrendStr}</span>}
                 />
                 <StatCard
                     icon={FileText}
-                    iconColor="text-emerald-400"
-                    bgColor="bg-emerald-500/10"
                     label="Indexed Documents"
                     value={total_documents}
                     sub={`Across ${total_smes} SME tenant${total_smes !== 1 ? 's' : ''}`}
                 />
                 <StatCard
                     icon={BrainCircuit}
-                    iconColor="text-purple-400"
-                    bgColor="bg-purple-500/10"
                     label="Routing Accuracy"
                     value={
                         total_queries > 0
@@ -374,14 +357,14 @@ const MetricsAdmin = () => {
                     <div className="h-[260px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={daily_query_volume} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#2A2A2A" vertical={false} />
-                                <XAxis dataKey="day" stroke="#666" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} />
-                                <YAxis stroke="#666" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#242424" vertical={false} />
+                                <XAxis dataKey="day" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                <YAxis stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
                                 <Tooltip
-                                    cursor={{ fill: '#2A2A2A' }}
-                                    contentStyle={{ backgroundColor: '#222', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
+                                    cursor={{ fill: '#242424' }}
+                                    contentStyle={{ backgroundColor: '#1E1E1E', border: '1px solid #2A2A2A', borderRadius: '10px', color: '#fff' }}
                                 />
-                                <Bar dataKey="queries" name="Queries" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                                <Bar dataKey="queries" name="Queries" fill="#2c7eff" radius={[4, 4, 0, 0]} maxBarSize={40} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
@@ -394,24 +377,24 @@ const MetricsAdmin = () => {
                     <div className="h-[260px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={daily_accuracy} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#2A2A2A" vertical={false} />
-                                <XAxis dataKey="name" stroke="#666" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} />
-                                <YAxis stroke="#666" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 100]} unit="%" />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#242424" vertical={false} />
+                                <XAxis dataKey="name" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                <YAxis stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 100]} unit="%" />
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: '#222', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
+                                    contentStyle={{ backgroundColor: '#1E1E1E', border: '1px solid #2A2A2A', borderRadius: '10px', color: '#fff' }}
                                     formatter={(v) => v !== null ? `${v}%` : 'No data'}
                                 />
                                 <Legend />
                                 <Line
                                     type="monotone" dataKey="accuracy" name="Routing Accuracy %"
-                                    stroke="#3b82f6" strokeWidth={3}
-                                    dot={{ r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: '#1A1A1A' }}
+                                    stroke="#2c7eff" strokeWidth={3}
+                                    dot={{ r: 4, fill: '#2c7eff', strokeWidth: 2, stroke: '#1A1A1A' }}
                                     activeDot={{ r: 6 }}
                                     connectNulls={false}
                                 />
                                 <Line
                                     type="monotone" dataKey="target" name="Target (85%)"
-                                    stroke="#4b5563" strokeWidth={2} strokeDasharray="5 5" dot={false}
+                                    stroke="#444444" strokeWidth={2} strokeDasharray="5 5" dot={false}
                                 />
                             </LineChart>
                         </ResponsiveContainer>
@@ -427,18 +410,18 @@ const MetricsAdmin = () => {
                             <AreaChart data={daily_latency} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
                                 <defs>
                                     <linearGradient id="colorMs" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#eab308" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#eab308" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#2c7eff" stopOpacity={0.35} />
+                                        <stop offset="95%" stopColor="#2c7eff" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#2A2A2A" vertical={false} />
-                                <XAxis dataKey="day" stroke="#666" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} />
-                                <YAxis stroke="#666" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} unit="ms" />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#242424" vertical={false} />
+                                <XAxis dataKey="day" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                <YAxis stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} unit="ms" />
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: '#222', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
+                                    contentStyle={{ backgroundColor: '#1E1E1E', border: '1px solid #2A2A2A', borderRadius: '10px', color: '#fff' }}
                                     formatter={(v) => [`${v}ms`, 'Avg Latency']}
                                 />
-                                <Area type="monotone" dataKey="ms" name="Response Time" stroke="#eab308" strokeWidth={3} fillOpacity={1} fill="url(#colorMs)" />
+                                <Area type="monotone" dataKey="ms" name="Response Time" stroke="#2c7eff" strokeWidth={2.5} fillOpacity={1} fill="url(#colorMs)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -463,7 +446,7 @@ const MetricsAdmin = () => {
                                             ))}
                                         </Pie>
                                         <Tooltip
-                                            contentStyle={{ backgroundColor: '#222', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
+                                            contentStyle={{ backgroundColor: '#1E1E1E', border: '1px solid #2A2A2A', borderRadius: '10px', color: '#fff' }}
                                             formatter={(v, n) => [v, n]}
                                         />
                                     </PieChart>
@@ -471,7 +454,7 @@ const MetricsAdmin = () => {
                             </div>
                             <div className="flex flex-col gap-3 w-full">
                                 {intentPieData.map((item) => (
-                                    <div key={item.name} className="flex items-center justify-between bg-[#111] border border-[#2A2A2A] rounded-xl px-4 py-3">
+                                    <div key={item.name} className="flex items-center justify-between bg-[#141414] border border-[#2A2A2A] rounded-xl px-4 py-3 hover:border-[#2c7eff]/30 transition-colors">
                                         <div className="flex items-center gap-3">
                                             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
                                             <span className="text-gray-300 font-medium">{item.name}</span>

@@ -171,7 +171,7 @@ const UsersAdmin = () => {
                             aria-label="Search users"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:border-blue-400/60 transition-colors placeholder-gray-400 text-sm"
+                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:border-[#2c7eff]/60 transition-colors placeholder-gray-400 text-sm"
                         />
                     </div>
                 </div>
@@ -190,10 +190,10 @@ const UsersAdmin = () => {
                 <button
                     onClick={() => setStatusFilter('all')}
                     className={`bg-[#1A1A1A] border rounded-xl p-5 flex items-center gap-4 text-left transition-all cursor-pointer ${
-                        statusFilter === 'all' ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-[#2A2A2A] hover:border-gray-700'
+                        statusFilter === 'all' ? 'border-[#2c7eff] ring-1 ring-[#2c7eff]/20' : 'border-[#2A2A2A] hover:border-gray-700'
                     }`}
                 >
-                    <div className="p-3 bg-blue-500/10 text-blue-400 rounded-lg">
+                    <div className="p-3 bg-[#2c7eff]/10 text-[#2c7eff] rounded-lg">
                         <User size={24} />
                     </div>
                     <div>
@@ -287,7 +287,7 @@ const UsersAdmin = () => {
                                                 value={user.role}
                                                 onChange={(e) => handleRoleChange(user.id, e.target.value, user.username)}
                                                 aria-label={`Role for ${user.username}`}
-                                                className="bg-[#262626] border border-[#3A3A3A] text-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                                                className="bg-[#262626] border border-[#3A3A3A] text-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#2c7eff] cursor-pointer"
                                             >
                                                 <option value="Staff">Staff</option>
                                                 <option value="Analyst">Analyst</option>
@@ -302,7 +302,7 @@ const UsersAdmin = () => {
                                                 value={user.smeId}
                                                 onChange={(e) => handleSmeChange(user.id, e.target.value, user.username)}
                                                 aria-label={`Business for ${user.username}`}
-                                                className="bg-[#262626] border border-[#3A3A3A] text-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer max-w-[180px]"
+                                                className="bg-[#262626] border border-[#3A3A3A] text-gray-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#2c7eff] cursor-pointer max-w-[180px]"
                                             >
                                                 <option value="">Not assigned</option>
                                                 {smes.map((sme) => (

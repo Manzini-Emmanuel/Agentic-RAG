@@ -38,7 +38,7 @@ const DocumentsAdmin = () => {
         return (
             <div className="flex items-center justify-center h-64" role="status">
                 <div className="flex flex-col items-center gap-3">
-                    <RefreshCw size={28} className="text-blue-400 animate-spin" aria-hidden="true" />
+                    <RefreshCw size={28} className="text-[#2c7eff] animate-spin" aria-hidden="true" />
                     <span className="text-gray-400 text-sm">Loading documents…</span>
                 </div>
             </div>
@@ -82,7 +82,7 @@ const DocumentsAdmin = () => {
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search documents"
                             aria-label="Search documents"
-                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-blue-400/60 transition-colors placeholder-gray-400"
+                            className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-[#2c7eff]/60 transition-colors placeholder-gray-400"
                         />
                     </div>
                     <div
@@ -132,7 +132,7 @@ const DocumentsAdmin = () => {
                                     <tr key={doc.id} className="hover:bg-[#222222] transition-colors">
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-[#2A2A2A] rounded-lg text-blue-400">
+                                                <div className="p-2 bg-[#2A2A2A] rounded-lg text-[#2c7eff]">
                                                     <FileText size={18} aria-hidden="true" />
                                                 </div>
                                                 <span className="font-medium text-gray-200">{doc.name}</span>
@@ -144,7 +144,7 @@ const DocumentsAdmin = () => {
                                             <span className={`px-3 py-1 rounded-full text-xs font-medium border ${
                                                 doc.status === 'Processed'
                                                     ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                                                    : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                                                    : 'bg-[#2c7eff]/10 text-[#2c7eff] border-[#2c7eff]/20'
                                             }`}>
                                                 {doc.status}
                                             </span>
