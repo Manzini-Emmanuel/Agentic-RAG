@@ -20,7 +20,22 @@ def extract_text_from_file(file_obj, filename):
         doc = fitz.open(stream=file_bytes, filetype="pdf")
         text = ""
         for page in doc:
-            text += page.get_text() + "\n"
+            page_text = page.get_text().strip()
+            if page_text:
+                # Normal text-layer PDF page
+                text += page_text + "\n"
+            else:
+                # Scanned/image page — attempt PyMuPDF OCR
+                try:
+                    tp = page.get_textpage_ocr(language='eng', full=False)
+                    ocr_text = page.get_text(textpage=tp).strip()
+                    if ocr_text:
+                        text += ocr_text + "\n"
+                    else:
+                        text += f"[Scanned page {page.number + 1}: no readable text detected]\n"
+                except Exception:
+                    # OCR unavailable — insert placeholder so chunk is never empty
+                    text += f"[Scanned page {page.number + 1}: text layer absent, OCR unavailable]\n"
         return text
     
     elif ext == '.docx':
@@ -89,18 +104,25 @@ def ingest_document(file_obj, document_instance):
         }]
     )
     
-    # 3. Vector Store initialization
+    # 3. Guard against empty chunks (e.g. fully blank or empty files)
+    if not chunks:
+        raise ValueError(
+            "No text content could be extracted from this document. "
+            "The file may be empty, fully image-based, or password-protected. "
+            "Try a different file or convert it to a searchable PDF first."
+        )
+
+    # 4. Vector Store initialization
     embeddings = get_embeddings_model()
     vectorstore = Chroma(
         persist_directory=str(settings.CHROMA_PERSIST_DIR),
         embedding_function=embeddings,
         collection_name="sme_documents"
     )
-    
-    # 4. Upsert (add_documents automatically generates UUIDs by default, but we can capture them)
-    # Chroma add() returns a list of IDs.
+
+    # 5. Upsert — Chroma add_documents() returns the list of generated chunk IDs.
     vector_ids = vectorstore.add_documents(documents=chunks)
-    
+
     return vector_ids
 
 def delete_document_vectors(vector_ids):
