@@ -27,11 +27,12 @@ class RagSearchTool(BaseTool):
         if not results:
             return "No relevant documents found for this query within the business files."
 
-        # Compile results
+        # Compile results with document ID citation support
         context = []
         for i, doc in enumerate(results):
             source = doc.metadata.get('filename', 'Unknown Source')
-            context.append(f"--- Document {i+1} ({source}) ---\n{doc.page_content}\n")
+            doc_id = doc.metadata.get('document_id', '')
+            context.append(f"--- Document {i+1} ({source}) [ID: {doc_id}] ---\n{doc.page_content}\n")
 
         return "\n".join(context)
 

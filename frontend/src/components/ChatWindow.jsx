@@ -146,7 +146,7 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
       ) : (
         /* Empty state: title above the centred input bar */
         <div className="flex-1 flex flex-col items-center justify-center pb-56 px-4 text-center">
-          <h1 className="text-3xl sm:text-4xl font-serif tracking-tight mb-3">SME Agent</h1>
+          <h1 className="text-3xl sm:text-4xl font-serif tracking-tight mb-6">SME Agent</h1>
           <p className="text-white/60 text-sm sm:text-base max-w-md">
             Ask about your documents or your sales figures. Every answer shows where it came from.
           </p>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, ExternalLink } from "lucide-react";
 
 /**
  * Code block with a language label and a copy button.
@@ -18,7 +18,7 @@ const CodeBlock = ({ language, value }) => {
   return (
     <div className="my-3.5 rounded-xl border border-[#2D2F2F] bg-[#161717] overflow-hidden text-sm">
       <div className="flex items-center justify-between px-3.5 py-2 bg-[#1F2020] border-b border-[#2D2F2F] text-xs text-white/60">
-        <span className="font-mono font-semibold uppercase tracking-wider text-emerald-400/90">
+        <span className="font-mono font-semibold uppercase tracking-wider text-[#2c7eff]">
           {language || "code"}
         </span>
         <button
@@ -101,16 +101,25 @@ const markdownComponents = {
     </blockquote>
   ),
   hr: () => <hr className="border-[#2D2F2F] my-4" />,
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-blue-400 hover:text-blue-300 underline underline-offset-2 transition-colors"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => {
+    let targetHref = href || "#";
+    const token = localStorage.getItem("access_token");
+    if (href && (href.startsWith("/api/documents/") || href.includes("/api/documents/")) && token && !href.includes("token=")) {
+      const sep = href.includes("?") ? "&" : "?";
+      targetHref = `http://localhost:8000${href.startsWith("/") ? "" : "/"}${href}${sep}token=${encodeURIComponent(token)}`;
+    }
+    return (
+      <a
+        href={targetHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[#2c7eff] hover:underline underline-offset-2 transition-colors inline-flex items-center gap-1 font-medium"
+      >
+        <span>{children}</span>
+        <ExternalLink className="w-3 h-3 inline-block shrink-0 opacity-70" />
+      </a>
+    );
+  },
   pre: ({ children }) => <>{children}</>,
   code: ({ className, children, ...props }) => {
     const match = /language-(\w+)/.exec(className || "");

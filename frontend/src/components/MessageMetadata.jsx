@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   ArrowRight,
+  ExternalLink,
 } from "lucide-react";
 
 const INTENT_STYLES = {
@@ -81,11 +82,26 @@ const SqlViewer = ({ sql }) => {
 };
 
 /**
- * Intent, confidence, latency, sources, executed SQL and the follow-up suggestion
- * for one assistant message.
+ * Intent, confidence, latency, clickable cited sources, executed SQL and follow-up
+ * suggestions for one assistant message.
  */
 const MessageMetadata = ({ metadata, onFollowUpClick }) => {
   const { intent, confidence, latency_ms, sources, sql_generated, follow_up } = metadata;
+
+  const handleOpenDocument = (src) => {
+    const docId = typeof src === "object" ? src.document_id : null;
+    const url = typeof src === "object" ? src.url : null;
+    const filename = typeof src === "string" ? src : (src.filename || "Document");
+    const token = localStorage.getItem("access_token");
+
+    if (docId || url) {
+      const endpoint = url || `/api/documents/${docId}/file/`;
+      const fullUrl = `http://localhost:8000${endpoint.startsWith("/") ? "" : "/"}${endpoint}?token=${encodeURIComponent(token || "")}`;
+      window.open(fullUrl, "_blank", "noopener,noreferrer");
+    } else {
+      alert(`Source file: "${filename}"\n\nThis document was indexed, but its physical file is not available on disk.`);
+    }
+  };
 
   return (
     <div className="w-full flex flex-col gap-2.5 mt-3 pt-3 border-t border-[#2D2F2F]/60">
@@ -116,17 +132,39 @@ const MessageMetadata = ({ metadata, onFollowUpClick }) => {
       {sources && sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mt-1">
           <span className="text-[11px] uppercase tracking-wider font-semibold text-white/60 flex items-center gap-1">
-            <FileText className="w-3 h-3" aria-hidden="true" /> Sources:
+            <FileText className="w-3 h-3 text-[#2c7eff]" aria-hidden="true" /> Cited Sources:
           </span>
-          {sources.map((src) => (
-            <span
-              key={src}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#202222] border border-[#2D2F2F] text-white/80"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-400" aria-hidden="true"></span>
-              {src}
-            </span>
-          ))}
+          {sources.map((src, idx) => {
+            const filename = typeof src === "string" ? src : (src.filename || "Document");
+            const docId = typeof src === "object" ? src.document_id : null;
+            const hasLink = Boolean(docId || (typeof src === "object" && src.url));
+
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleOpenDocument(src)}
+                title={hasLink ? `Click to view document: ${filename}` : filename}
+                className={`group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-all ${
+                  hasLink
+                    ? "bg-[#202222] border-[#2D2F2F] hover:border-[#2c7eff]/60 hover:bg-[#2c7eff]/10 text-white/90 hover:text-white cursor-pointer shadow-sm hover:shadow-[#2c7eff]/20"
+                    : "bg-[#202222] border-[#2D2F2F] text-white/60 cursor-default"
+                }`}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-[#2c7eff] group-hover:scale-125 transition-transform"
+                  aria-hidden="true"
+                />
+                <span className="truncate max-w-[240px]">{filename}</span>
+                {hasLink && (
+                  <ExternalLink
+                    className="w-3 h-3 text-white/40 group-hover:text-[#2c7eff] transition-colors shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 

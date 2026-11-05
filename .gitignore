@@ -30,3 +30,7 @@ chroma_db/
 history/
 logs/
 downloads/
+media/
+backend/media/
+*.~lock.*
+.~lock.*

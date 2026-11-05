@@ -22,7 +22,7 @@ If the query is ambiguous, use clarify.
 
 Rules:
 - Always provide a clear, helpful answer.
-- Cite sources when using rag_search.
+- Cite sources clearly when using rag_search (mentioning the document filenames).
 - Show the SQL used when using sql_query.
 - If you cannot answer, explain why."""
 
@@ -34,7 +34,7 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
     """
     Main entrypoint for the `/api/query` REST view.
     Executes intention checking and invokes the orchestrator.
-    Returns structured output format.
+    Returns structured output format with clickable source references.
     """
     start_time = time.time()
     sql_generated = None
@@ -73,13 +73,32 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
                             sql_generated = parts[0].replace("Raw SQL executed: ", "").strip()
                 elif msg.name == "rag_search":
                     import re
-                    filenames = re.findall(r'--- Document \d+ \((.*?)\) ---', msg.content)
-                    if filenames:
+                    # Extract document filename and optional document ID
+                    matches = re.findall(r'--- Document \d+ \((.*?)\)(?: \[ID: (.*?)\])? ---', msg.content)
+                    if matches:
                         if sources is None:
                             sources = []
-                        for filename in filenames:
-                            if filename not in sources:
-                                sources.append(filename)
+                        for filename, doc_id in matches:
+                            filename = filename.strip()
+                            doc_id = doc_id.strip() if doc_id else ""
+                            # If doc_id was not in metadata tag, try querying Document table by filename & sme_id
+                            if not doc_id and sme_id:
+                                try:
+                                    from apps.documents.models import Document
+                                    doc_match = Document.objects.filter(sme_id=sme_id, filename=filename).first()
+                                    if doc_match:
+                                        doc_id = str(doc_match.id)
+                                except Exception:
+                                    pass
+
+                            source_entry = {
+                                "filename": filename,
+                                "document_id": doc_id,
+                                "url": f"/api/documents/{doc_id}/file/" if doc_id else None
+                            }
+                            # Avoid duplicates
+                            if not any((s.get('filename') if isinstance(s, dict) else s) == filename for s in sources):
+                                sources.append(source_entry)
         
         # Clean up the output: Strip internal reasoning tags for the UI
         import re
@@ -105,4 +124,3 @@ def process_query(user_query: str, sme_id: str, session_id: str = None) -> dict:
         "latency_ms": latency,
         "follow_up": "Would you like to analyze this further?"
     }
-

@@ -15,6 +15,7 @@ class Document(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     sme = models.ForeignKey(SME, on_delete=models.CASCADE, related_name='documents')
     filename = models.CharField(max_length=255)
+    file = models.FileField(upload_to='documents/', null=True, blank=True)
     doc_type = models.CharField(max_length=20, choices=DOC_TYPES)
     vector_ids = models.JSONField(default=list, blank=True)  # chunk IDs in vector store
     uploaded_at = models.DateTimeField(auto_now_add=True)

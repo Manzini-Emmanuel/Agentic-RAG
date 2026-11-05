@@ -47,7 +47,23 @@ class DocumentUploadSerializer(serializers.Serializer):
             raise serializers.ValidationError("Business (SME) not found.")
 
 class DocumentSerializer(serializers.ModelSerializer):
+    file_url = serializers.SerializerMethodField()
+    has_file = serializers.SerializerMethodField()
+
     class Meta:
         model = Document
-        fields = ['id', 'sme', 'filename', 'doc_type', 'vector_ids', 'uploaded_at']
-        read_only_fields = ['id', 'sme', 'filename', 'vector_ids', 'uploaded_at']
+        fields = ['id', 'sme', 'filename', 'doc_type', 'vector_ids', 'uploaded_at', 'file_url', 'has_file']
+        read_only_fields = ['id', 'sme', 'filename', 'vector_ids', 'uploaded_at', 'file_url', 'has_file']
+
+    def get_file_url(self, obj):
+        if obj.file:
+            return f"/api/documents/{obj.id}/file/"
+        return None
+
+    def get_has_file(self, obj):
+        if not obj.file:
+            return False
+        try:
+            return obj.file.storage.exists(obj.file.name)
+        except Exception:
+            return False

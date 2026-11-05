@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, FileText, RefreshCw, AlertCircle } from 'lucide-react';
+import { Search, FileText, RefreshCw, AlertCircle, ExternalLink } from 'lucide-react';
 import apiClient from '../../api/client';
 
 const STATUS_FILTERS = ['All', 'Processed', 'Processing'];
@@ -20,7 +20,9 @@ const DocumentsAdmin = () => {
                     name: doc.filename,
                     type: doc.doc_type || 'Unknown',
                     uploadDate: doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleDateString() : '—',
-                    status: doc.vector_ids && doc.vector_ids.length > 0 ? 'Processed' : 'Processing'
+                    status: doc.vector_ids && doc.vector_ids.length > 0 ? 'Processed' : 'Processing',
+                    hasFile: doc.has_file,
+                    fileUrl: doc.file_url,
                 }));
                 setDocuments(formattedDocs);
             } catch (err) {
@@ -63,12 +65,18 @@ const DocumentsAdmin = () => {
         return doc.name.toLowerCase().includes(query) || doc.type.toLowerCase().includes(query);
     });
 
+    const handleOpenDocument = (doc) => {
+        const token = localStorage.getItem('access_token');
+        const url = `http://localhost:8000/api/documents/${doc.id}/file/?token=${encodeURIComponent(token || '')}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-semibold text-white tracking-tight">All Documents</h1>
-                    <p className="text-gray-400 mt-1">Every document uploaded to the system.</p>
+                    <p className="text-gray-400 mt-1">Every document uploaded and indexed by the system.</p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -135,7 +143,19 @@ const DocumentsAdmin = () => {
                                                 <div className="p-2 bg-[#2A2A2A] rounded-lg text-[#2c7eff]">
                                                     <FileText size={18} aria-hidden="true" />
                                                 </div>
-                                                <span className="font-medium text-gray-200">{doc.name}</span>
+                                                {doc.hasFile ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleOpenDocument(doc)}
+                                                        className="font-medium text-gray-200 hover:text-[#2c7eff] hover:underline inline-flex items-center gap-1.5 cursor-pointer text-left transition-colors"
+                                                        title={`Click to view file: ${doc.name}`}
+                                                    >
+                                                        <span>{doc.name}</span>
+                                                        <ExternalLink size={13} className="text-[#2c7eff] shrink-0" />
+                                                    </button>
+                                                ) : (
+                                                    <span className="font-medium text-gray-200" title="Physical file not available">{doc.name}</span>
+                                                )}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-gray-400">{doc.type}</td>

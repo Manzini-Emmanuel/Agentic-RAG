@@ -7,7 +7,7 @@ const ALLOWED_PICTURES = [".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".t
 const ALLOWED_EXTENSIONS = [...ALLOWED_DOCUMENTS, ...ALLOWED_PICTURES];
 
 const fieldClass =
-  "w-full bg-[#191A1A] border border-[#2D2F2F] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-400/60 transition-colors";
+  "w-full bg-[#191A1A] border border-[#2D2F2F] rounded-lg px-3 py-2 text-white text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 transition-colors";
 const labelClass = "block text-xs font-medium text-white/70 mb-1.5";
 
 const getExtension = (name) => {
@@ -216,6 +216,8 @@ const DocumentUpload = () => {
           onChange={handleChange}
           accept={`${ALLOWED_EXTENSIONS.join(",")},image/*`}
         />
+        {/* Accessible label for screen readers */}
+        <label htmlFor="document-file" className="sr-only">Upload document</label>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
@@ -225,7 +227,7 @@ const DocumentUpload = () => {
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`w-full flex flex-col items-center justify-center gap-2.5 py-7 px-4 rounded-xl border border-dashed text-sm transition-all cursor-pointer ${
+          className={`w-full flex flex-col items-center justify-center gap-2.5 py-7 px-4 rounded-xl border border-dashed text-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 ${
             isDragging
               ? "border-blue-400/80 bg-blue-500/10 text-white"
               : "border-[#3D3F3F] bg-[#191A1A] hover:bg-[#202222] text-white/80"
@@ -281,7 +283,7 @@ const DocumentUpload = () => {
       <button
         type="submit"
         disabled={!file || !smeId || isUploading}
-        className={`w-full py-2.5 px-4 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 ${
+        className={`w-full py-2.5 px-4 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 ${
           !file || !smeId || isUploading
             ? "bg-white/10 text-white/50 cursor-not-allowed"
             : "bg-white text-black hover:bg-white/90 cursor-pointer"
