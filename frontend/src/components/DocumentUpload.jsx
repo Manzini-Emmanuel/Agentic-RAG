@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { CheckCircle2, AlertCircle, UploadCloud, FileText, Image as ImageIcon } from "lucide-react";
 import apiClient from "../api/client";
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 
 const ALLOWED_DOCUMENTS = [".pdf", ".docx", ".doc", ".txt", ".csv", ".xlsx", ".xls"];
 const ALLOWED_PICTURES = [".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif", ".svg"];
@@ -290,13 +292,10 @@ const DocumentUpload = () => {
         }`}
       >
         {isUploading ? (
-          <>
-            <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            Processing & Indexing…
-          </>
+          <span className="flex items-center justify-center gap-2">
+            <Spinner data-icon="inline-start" className="text-current" />
+            <span>Processing, Chunking & Indexing…</span>
+          </span>
         ) : (
           "Upload & Ingest"
         )}

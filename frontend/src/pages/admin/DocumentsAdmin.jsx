@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Search, FileText, RefreshCw, AlertCircle, ExternalLink } from 'lucide-react';
 import apiClient from '../../api/client';
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 
 const STATUS_FILTERS = ['All', 'Processed', 'Processing'];
 
@@ -39,9 +41,14 @@ const DocumentsAdmin = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64" role="status">
-                <div className="flex flex-col items-center gap-3">
-                    <RefreshCw size={28} className="text-[#2c7eff] animate-spin" aria-hidden="true" />
-                    <span className="text-gray-400 text-sm">Loading documents…</span>
+                <div className="flex flex-col items-center gap-4">
+                    <Spinner size="xl" className="text-[#2c7eff]" />
+                    <div className="flex items-center gap-2 [--radius:1.2rem]">
+                        <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1 px-3">
+                            <Spinner data-icon="inline-start" className="text-[#2c7eff]" />
+                            Loading documents…
+                        </Badge>
+                    </div>
                 </div>
             </div>
         );
@@ -161,13 +168,16 @@ const DocumentsAdmin = () => {
                                         <td className="px-6 py-4 whitespace-nowrap text-gray-400">{doc.type}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-gray-400">{doc.uploadDate}</td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className={`px-3 py-1 rounded-full text-xs font-medium border ${
-                                                doc.status === 'Processed'
-                                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                                                    : 'bg-[#2c7eff]/10 text-[#2c7eff] border-[#2c7eff]/20'
-                                            }`}>
-                                                {doc.status}
-                                            </span>
+                                            {doc.status === 'Processing' ? (
+                                                <Badge variant="outline" className="border-[#2c7eff]/40 text-[#2c7eff] bg-[#2c7eff]/10">
+                                                    <Spinner data-icon="inline-start" className="text-[#2c7eff]" />
+                                                    Processing
+                                                </Badge>
+                                            ) : (
+                                                <Badge variant="success">
+                                                    Processed
+                                                </Badge>
+                                            )}
                                         </td>
                                     </tr>
                                 ))

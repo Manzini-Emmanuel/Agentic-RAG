@@ -19,6 +19,8 @@ import {
     Play
 } from 'lucide-react';
 import apiClient from '../../api/client';
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 
 // ── Refined Monochromatic Blue Intent Map (Anchored on #2c7eff) ────────
 const INTENT_COLORS = {
@@ -113,10 +115,15 @@ const MetricsAdmin = () => {
     useEffect(() => { fetchMetrics(); }, []);
 
     if (loading) return (
-        <div className="flex items-center justify-center h-64">
-            <div className="flex flex-col items-center gap-3">
-                <RefreshCw size={32} className="text-[#2c7eff] animate-spin" />
-                <span className="text-gray-400">Loading real metrics…</span>
+        <div className="flex items-center justify-center h-64" role="status">
+            <div className="flex flex-col items-center gap-4">
+                <Spinner size="xl" className="text-[#2c7eff]" />
+                <div className="flex items-center gap-2 [--radius:1.2rem]">
+                    <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1 px-3">
+                        <Spinner data-icon="inline-start" className="text-[#2c7eff]" />
+                        Loading real metrics…
+                    </Badge>
+                </div>
             </div>
         </div>
     );
@@ -175,8 +182,8 @@ const MetricsAdmin = () => {
                     >
                         {runningEval ? (
                             <>
-                                <RefreshCw size={14} className="animate-spin" />
-                                Running Benchmark...
+                                <Spinner data-icon="inline-start" className="text-white" />
+                                <span>Running Benchmark...</span>
                             </>
                         ) : (
                             <>

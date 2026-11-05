@@ -5,6 +5,8 @@ import ChatApp from './pages/ChatApp';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Ingestion from './pages/Ingestion';
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 
 // Admin Components
 import AdminLayout from './components/admin/AdminLayout';
@@ -17,7 +19,17 @@ import MetricsAdmin from './pages/admin/MetricsAdmin';
 const ProtectedRoute = ({ children, adminOnly = false }) => {
     const { user, loading } = useAuth();
     
-    if (loading) return <div className="h-screen w-full bg-[#191A1A] flex items-center justify-center text-white">Loading...</div>;
+    if (loading) return (
+        <div className="h-screen w-full bg-[#191A1A] flex flex-col items-center justify-center gap-4 text-white" role="status">
+            <Spinner size="xl" className="text-[#2c7eff]" />
+            <div className="flex items-center gap-2 [--radius:1.2rem]">
+                <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1.5 px-4">
+                    <Spinner data-icon="inline-start" className="text-[#2c7eff]" />
+                    Authenticating session...
+                </Badge>
+            </div>
+        </div>
+    );
     
     if (!user) {
         return <Navigate to="/login" />;

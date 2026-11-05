@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Search, ShieldAlert, Clock, Terminal, RefreshCw, AlertCircle, Database, FileUp, MessageSquare } from 'lucide-react';
 import apiClient from '../../api/client';
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 
 const intentBadgeStyle = {
     sql: 'bg-[#2c7eff]/15 text-[#2c7eff] border-[#2c7eff]/30',
@@ -134,10 +136,15 @@ const AuditLogAdmin = () => {
 
             {/* Content */}
             {loading ? (
-                <div className="flex items-center justify-center h-48">
-                    <div className="flex flex-col items-center gap-3">
-                        <RefreshCw size={28} className="text-[#2c7eff] animate-spin" />
-                        <span className="text-gray-400 text-sm">Loading audit events…</span>
+                <div className="flex items-center justify-center h-48" role="status">
+                    <div className="flex flex-col items-center gap-4">
+                        <Spinner size="lg" className="text-[#2c7eff]" />
+                        <div className="flex items-center gap-2 [--radius:1.2rem]">
+                            <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1 px-3">
+                                <Spinner data-icon="inline-start" className="text-[#2c7eff]" />
+                                Loading audit events…
+                            </Badge>
+                        </div>
                     </div>
                 </div>
             ) : error ? (

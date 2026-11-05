@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, CheckCircle2, ShieldCheck, AlertCircle } from 'lucide-react';
 import axios from 'axios';
 import AuthLayout from '../components/AuthLayout';
+import { Spinner } from '@/components/ui/spinner';
 import { labelClass, inputClass, primaryButtonClass, linkClass } from '../components/authStyles';
 
 const PasswordField = ({ id, label, value, onChange, show, onToggle, autoComplete }) => (
@@ -202,11 +203,10 @@ const Register = () => {
                         <div className="pt-2">
                             <button type="submit" disabled={isLoading} className={primaryButtonClass}>
                                 {isLoading ? (
-                                    <span
-                                        className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin"
-                                        role="status"
-                                        aria-label="Creating account"
-                                    />
+                                    <span className="flex items-center justify-center gap-2">
+                                        <Spinner data-icon="inline-start" className="text-black" />
+                                        <span>Creating account…</span>
+                                    </span>
                                 ) : (
                                     'Create account'
                                 )}

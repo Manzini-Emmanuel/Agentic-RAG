@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, AlertCircle, Clock } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import { Spinner } from '@/components/ui/spinner';
 import { labelClass, inputClass, primaryButtonClass, linkClass } from '../components/authStyles';
 
 const Login = () => {
@@ -131,11 +132,10 @@ const Login = () => {
                 <div className="pt-2">
                     <button type="submit" disabled={isLoading} className={primaryButtonClass}>
                         {isLoading ? (
-                            <span
-                                className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin"
-                                role="status"
-                                aria-label="Logging in"
-                            />
+                            <span className="flex items-center justify-center gap-2">
+                                <Spinner data-icon="inline-start" className="text-black" />
+                                <span>Logging in…</span>
+                            </span>
                         ) : (
                             'Log in'
                         )}

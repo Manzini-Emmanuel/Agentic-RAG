@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Building2, Plus, RefreshCw, AlertCircle, Check } from 'lucide-react';
 import apiClient from '../../api/client';
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 
 const BusinessesAdmin = () => {
     const [smes, setSmes] = useState([]);
@@ -47,9 +49,14 @@ const BusinessesAdmin = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64" role="status">
-                <div className="flex flex-col items-center gap-3">
-                    <RefreshCw size={28} className="text-[#2c7eff] animate-spin" aria-hidden="true" />
-                    <span className="text-gray-400 text-sm">Loading businesses…</span>
+                <div className="flex flex-col items-center gap-4">
+                    <Spinner size="lg" className="text-[#2c7eff]" />
+                    <div className="flex items-center gap-2 [--radius:1.2rem]">
+                        <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1 px-3">
+                            <Spinner data-icon="inline-start" className="text-[#2c7eff]" />
+                            Loading businesses…
+                        </Badge>
+                    </div>
                 </div>
             </div>
         );
@@ -98,8 +105,17 @@ const BusinessesAdmin = () => {
                         disabled={isSaving || !name.trim()}
                         className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2c7eff] hover:bg-[#206ee8] text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                        <Plus size={16} aria-hidden="true" />
-                        {isSaving ? 'Adding…' : 'Add business'}
+                        {isSaving ? (
+                            <>
+                                <Spinner data-icon="inline-start" className="text-white" />
+                                <span>Adding…</span>
+                            </>
+                        ) : (
+                            <>
+                                <Plus size={16} aria-hidden="true" />
+                                <span>Add business</span>
+                            </>
+                        )}
                     </button>
                 </div>
                 <div aria-live="polite">

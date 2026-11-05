@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import MessageBubble from "./MessageBubble";
 import apiClient from "../api/client";
+import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 
 const EXAMPLE_PROMPTS = [
   "Summarise the key points in our uploaded documents",
@@ -100,23 +102,17 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
       ]);
     } finally {
       setIsThinking(false);
-      // The input is disabled while waiting, which drops focus. Give it back.
-      setTimeout(() => inputRef.current?.focus(), 0);
     }
   };
 
   const hasMessages = messages.length > 0;
 
   return (
-    <div className="flex flex-col w-full h-full relative">
-      {/* Messages Area - only show if there are messages */}
+    <div className="flex-1 flex flex-col h-full bg-[#191A1A] text-white relative overflow-hidden">
       {hasMessages ? (
+        /* Conversation view: messages scroll above a floating input bar */
         <div
           ref={scrollRef}
-          role="log"
-          aria-live="polite"
-          aria-label="Conversation"
-          tabIndex={0}
           className="flex-1 overflow-y-auto px-1 sm:px-4 pb-32 pt-10 no-scrollbar"
         >
           <div className="max-w-3xl mx-auto flex flex-col gap-6">
@@ -129,15 +125,17 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
             ))}
             
             {isThinking && (
-              <div className="flex w-full justify-start animate-fade-in">
-                <div className="flex items-center gap-3 text-white/60">
-                  <div className="w-8 h-8 rounded-full bg-[#202222] border border-[#2D2F2F] flex items-center justify-center">
-                    <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
+              <div className="flex w-full justify-start animate-fade-in" role="status">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#202222] border border-[#2D2F2F] flex items-center justify-center text-[#2c7eff]">
+                    <Spinner size="sm" />
                   </div>
-                  <span className="text-sm" role="status">Thinking…</span>
+                  <div className="flex items-center gap-2 [--radius:1.2rem]">
+                    <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1 px-3">
+                      <Spinner data-icon="inline-start" className="text-[#2c7eff]" />
+                      Thinking &amp; analyzing knowledge...
+                    </Badge>
+                  </div>
                 </div>
               </div>
             )}
@@ -187,20 +185,24 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
                         : "bg-white text-black hover:bg-white/90"
                     }`}
                 >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2.5"
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    ></path>
-                  </svg>
+                  {isThinking ? (
+                    <Spinner size="sm" className="text-white/60" />
+                  ) : (
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2.5"
+                        d="M14 5l7 7m0 0l-7 7m7-7H3"
+                      ></path>
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
@@ -234,4 +236,3 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
 };
 
 export default ChatWindow;
-
