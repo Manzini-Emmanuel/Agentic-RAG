@@ -26,7 +26,20 @@
       "width": 320,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".hover\\:bg-\\[\\#206ee8\\]"
+          ],
+          "detail": [
+            ".hover\\:bg-\\[\\#206ee8\\] fg=#ffffff bg=#2c7eff ratio=3.79 text=\"\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-documents",
@@ -166,6 +179,9 @@
           "count": 1,
           "sample": [
             "kbd:nth-child(1)"
+          ],
+          "detail": [
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
           ]
         }
       ]
@@ -175,14 +191,40 @@
       "width": 768,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".hover\\:bg-\\[\\#206ee8\\]"
+          ],
+          "detail": [
+            ".hover\\:bg-\\[\\#206ee8\\] fg=#ffffff bg=#2c7eff ratio=3.79 text=\"\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-documents",
       "width": 768,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".border-\\[\\#2c7eff\\]\\/20"
+          ],
+          "detail": [
+            ".border-\\[\\#2c7eff\\]\\/20 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Processing\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-upload",
@@ -232,6 +274,18 @@
       "escaping": [],
       "axe": [
         {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".bg-\\[\\#2c7eff\\]\\/15"
+          ],
+          "detail": [
+            ".bg-\\[\\#2c7eff\\]\\/15 fg=#2c7eff bg=#1d293c ratio=3.85 text=\"SQL\""
+          ]
+        },
+        {
           "id": "scrollable-region-focusable",
           "impact": "serious",
           "help": "Scrollable region must have keyboard access",
@@ -254,6 +308,9 @@
           "count": 1,
           "sample": [
             "kbd:nth-child(1)"
+          ],
+          "detail": [
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
           ]
         },
         {
@@ -294,6 +351,9 @@
           "count": 1,
           "sample": [
             "kbd:nth-child(1)"
+          ],
+          "detail": [
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
           ]
         }
       ]
@@ -303,14 +363,44 @@
       "width": 1024,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 2,
+          "sample": [
+            ".ring-1 > .ml-3.whitespace-nowrap.font-medium",
+            ".hover\\:bg-\\[\\#206ee8\\]"
+          ],
+          "detail": [
+            ".ring-1 > .ml-3.whitespace-nowrap.font-medium fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Dashboard &amp; Metrics\"",
+            ".hover\\:bg-\\[\\#206ee8\\] fg=#ffffff bg=#2c7eff ratio=3.79 text=\"\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-documents",
       "width": 1024,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 2,
+          "sample": [
+            ".ring-1 > .ml-3",
+            ".border-\\[\\#2c7eff\\]\\/20"
+          ],
+          "detail": [
+            ".ring-1 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"All Documents\"",
+            ".border-\\[\\#2c7eff\\]\\/20 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Processing\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-upload",
@@ -318,6 +408,18 @@
       "overflowPx": 0,
       "escaping": [],
       "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.whitespace-nowrap"
+          ],
+          "detail": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.whitespace-nowrap fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Upload Documents\""
+          ]
+        },
         {
           "id": "label",
           "impact": "critical",
@@ -334,14 +436,40 @@
       "width": 1024,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3"
+          ],
+          "detail": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Businesses\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-users",
       "width": 1024,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".ring-\\[\\#2c7eff\\]\\/30 > .ml-3.font-medium"
+          ],
+          "detail": [
+            ".ring-\\[\\#2c7eff\\]\\/30 > .ml-3.font-medium fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"User Management\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-audit",
@@ -349,6 +477,20 @@
       "overflowPx": 0,
       "escaping": [],
       "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 2,
+          "sample": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.font-medium.whitespace-nowrap",
+            ".bg-\\[\\#2c7eff\\]\\/15"
+          ],
+          "detail": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.font-medium.whitespace-nowrap fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Audit Logs\"",
+            ".bg-\\[\\#2c7eff\\]\\/15 fg=#2c7eff bg=#1d293c ratio=3.85 text=\"SQL\""
+          ]
+        },
         {
           "id": "scrollable-region-focusable",
           "impact": "serious",
@@ -372,6 +514,9 @@
           "count": 1,
           "sample": [
             "kbd:nth-child(1)"
+          ],
+          "detail": [
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
           ]
         }
       ]
@@ -403,6 +548,9 @@
           "count": 1,
           "sample": [
             "kbd:nth-child(1)"
+          ],
+          "detail": [
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
           ]
         }
       ]
@@ -412,14 +560,44 @@
       "width": 1440,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 2,
+          "sample": [
+            ".ring-1 > .ml-3.whitespace-nowrap.font-medium",
+            ".hover\\:bg-\\[\\#206ee8\\]"
+          ],
+          "detail": [
+            ".ring-1 > .ml-3.whitespace-nowrap.font-medium fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Dashboard &amp; Metrics\"",
+            ".hover\\:bg-\\[\\#206ee8\\] fg=#ffffff bg=#2c7eff ratio=3.79 text=\"\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-documents",
       "width": 1440,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 2,
+          "sample": [
+            ".ring-1 > .ml-3",
+            ".border-\\[\\#2c7eff\\]\\/20"
+          ],
+          "detail": [
+            ".ring-1 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"All Documents\"",
+            ".border-\\[\\#2c7eff\\]\\/20 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Processing\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-upload",
@@ -427,6 +605,18 @@
       "overflowPx": 0,
       "escaping": [],
       "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.whitespace-nowrap"
+          ],
+          "detail": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.whitespace-nowrap fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Upload Documents\""
+          ]
+        },
         {
           "id": "label",
           "impact": "critical",
@@ -443,7 +633,20 @@
       "width": 1440,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3"
+          ],
+          "detail": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Businesses\""
+          ]
+        }
+      ]
     },
     {
       "page": "admin-users",
@@ -455,9 +658,14 @@
           "id": "color-contrast",
           "impact": "serious",
           "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 1,
+          "count": 2,
           "sample": [
+            ".ring-\\[\\#2c7eff\\]\\/30 > .ml-3.font-medium",
             ".bg-green-600"
+          ],
+          "detail": [
+            ".ring-\\[\\#2c7eff\\]\\/30 > .ml-3.font-medium fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"User Management\"",
+            ".bg-green-600 fg=#ffffff bg=#00a63e ratio=3.21 text=\"\""
           ]
         }
       ]
@@ -467,7 +675,22 @@
       "width": 1440,
       "overflowPx": 0,
       "escaping": [],
-      "axe": []
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 2,
+          "sample": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.font-medium.whitespace-nowrap",
+            ".bg-\\[\\#2c7eff\\]\\/15"
+          ],
+          "detail": [
+            ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.font-medium.whitespace-nowrap fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Audit Logs\"",
+            ".bg-\\[\\#2c7eff\\]\\/15 fg=#2c7eff bg=#1d293c ratio=3.85 text=\"SQL\""
+          ]
+        }
+      ]
     },
     {
       "page": "chat-conversation",
@@ -481,6 +704,9 @@
           "count": 1,
           "sample": [
             "kbd:nth-child(1)"
+          ],
+          "detail": [
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
           ]
         }
       ]

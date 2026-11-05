@@ -28,6 +28,20 @@
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;  /* Firefox */
 }
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite !important;
+}
+
 @layer utilities {
   @keyframes fadeInUp {
     from {
@@ -58,12 +72,17 @@
   }
 }
 
+/* Reduced motion preference: do not freeze loading spinners */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *:not(.animate-spin):not(.animate-spin *),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .animate-spin {
+    animation: spin 1s linear infinite !important;
   }
 }

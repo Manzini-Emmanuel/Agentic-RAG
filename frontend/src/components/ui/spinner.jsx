@@ -5,6 +5,7 @@ export function Spinner({
   className = "",
   size = "default",
   "data-icon": dataIcon,
+  style = {},
   ...props
 }) {
   const sizeClass =
@@ -23,6 +24,10 @@ export function Spinner({
   return (
     <svg
       className={`animate-spin shrink-0 inline-block text-current ${sizeClass} ${className}`}
+      style={{
+        animation: "spin 1s linear infinite",
+        ...style,
+      }}
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"
