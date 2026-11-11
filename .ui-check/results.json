@@ -63,17 +63,7 @@
       "width": 320,
       "overflowPx": 0,
       "escaping": [],
-      "axe": [
-        {
-          "id": "label",
-          "impact": "critical",
-          "help": "Form elements must have labels",
-          "count": 1,
-          "sample": [
-            "#document-file"
-          ]
-        }
-      ]
+      "axe": []
     },
     {
       "page": "admin-businesses",
@@ -127,6 +117,18 @@
       "overflowPx": 0,
       "axe": [
         {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider"
+          ],
+          "detail": [
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider fg=#2c7eff bg=#1f2020 ratio=4.3 text=\"sql\""
+          ]
+        },
+        {
           "id": "scrollable-region-focusable",
           "impact": "serious",
           "help": "Scrollable region must have keyboard access",
@@ -141,6 +143,18 @@
       "page": "chat-drawer-open",
       "width": 320,
       "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "count": 1,
+          "sample": [
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider"
+          ],
+          "detail": [
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider fg=#2c7eff bg=#1f2020 ratio=4.3 text=\"sql\""
+          ]
+        },
         {
           "id": "scrollable-region-focusable",
           "impact": "serious",
@@ -213,15 +227,12 @@
       "escaping": [],
       "axe": [
         {
-          "id": "color-contrast",
+          "id": "scrollable-region-focusable",
           "impact": "serious",
-          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help": "Scrollable region must have keyboard access",
           "count": 1,
           "sample": [
-            ".border-\\[\\#2c7eff\\]\\/20"
-          ],
-          "detail": [
-            ".border-\\[\\#2c7eff\\]\\/20 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Processing\""
+            ".overflow-x-auto"
           ]
         }
       ]
@@ -231,17 +242,7 @@
       "width": 768,
       "overflowPx": 0,
       "escaping": [],
-      "axe": [
-        {
-          "id": "label",
-          "impact": "critical",
-          "help": "Form elements must have labels",
-          "count": 1,
-          "sample": [
-            "#document-file"
-          ]
-        }
-      ]
+      "axe": []
     },
     {
       "page": "admin-businesses",
@@ -305,12 +306,14 @@
           "id": "color-contrast",
           "impact": "serious",
           "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 1,
+          "count": 2,
           "sample": [
-            "kbd:nth-child(1)"
+            "kbd:nth-child(1)",
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider"
           ],
           "detail": [
-            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\"",
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider fg=#2c7eff bg=#1f2020 ratio=4.3 text=\"sql\""
           ]
         },
         {
@@ -390,14 +393,12 @@
           "id": "color-contrast",
           "impact": "serious",
           "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 2,
+          "count": 1,
           "sample": [
-            ".ring-1 > .ml-3",
-            ".border-\\[\\#2c7eff\\]\\/20"
+            ".ring-1 > .ml-3"
           ],
           "detail": [
-            ".ring-1 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"All Documents\"",
-            ".border-\\[\\#2c7eff\\]\\/20 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Processing\""
+            ".ring-1 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"All Documents\""
           ]
         }
       ]
@@ -418,15 +419,6 @@
           ],
           "detail": [
             ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.whitespace-nowrap fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Upload Documents\""
-          ]
-        },
-        {
-          "id": "label",
-          "impact": "critical",
-          "help": "Form elements must have labels",
-          "count": 1,
-          "sample": [
-            "#document-file"
           ]
         }
       ]
@@ -511,12 +503,14 @@
           "id": "color-contrast",
           "impact": "serious",
           "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 1,
+          "count": 2,
           "sample": [
-            "kbd:nth-child(1)"
+            "kbd:nth-child(1)",
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider"
           ],
           "detail": [
-            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\"",
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider fg=#2c7eff bg=#1f2020 ratio=4.3 text=\"sql\""
           ]
         }
       ]
@@ -587,14 +581,12 @@
           "id": "color-contrast",
           "impact": "serious",
           "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 2,
+          "count": 1,
           "sample": [
-            ".ring-1 > .ml-3",
-            ".border-\\[\\#2c7eff\\]\\/20"
+            ".ring-1 > .ml-3"
           ],
           "detail": [
-            ".ring-1 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"All Documents\"",
-            ".border-\\[\\#2c7eff\\]\\/20 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Processing\""
+            ".ring-1 > .ml-3 fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"All Documents\""
           ]
         }
       ]
@@ -615,15 +607,6 @@
           ],
           "detail": [
             ".bg-\\[\\#2c7eff\\]\\/10 > .ml-3.whitespace-nowrap fg=#2c7eff bg=#1c2431 ratio=4.11 text=\"Upload Documents\""
-          ]
-        },
-        {
-          "id": "label",
-          "impact": "critical",
-          "help": "Form elements must have labels",
-          "count": 1,
-          "sample": [
-            "#document-file"
           ]
         }
       ]
@@ -701,12 +684,14 @@
           "id": "color-contrast",
           "impact": "serious",
           "help": "Elements must meet minimum color contrast ratio thresholds",
-          "count": 1,
+          "count": 2,
           "sample": [
-            "kbd:nth-child(1)"
+            "kbd:nth-child(1)",
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider"
           ],
           "detail": [
-            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\""
+            "kbd:nth-child(1) fg=#848585 bg=#2b2d2d ratio=3.74 text=\"Ctrl\"",
+            ".font-mono.text-\\[\\#2c7eff\\].tracking-wider fg=#2c7eff bg=#1f2020 ratio=4.3 text=\"sql\""
           ]
         }
       ]

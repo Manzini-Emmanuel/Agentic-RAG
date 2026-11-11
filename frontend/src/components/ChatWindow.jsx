@@ -128,7 +128,7 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
               <div className="flex w-full justify-start animate-fade-in" role="status">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[#202222] border border-[#2D2F2F] flex items-center justify-center text-[#2c7eff]">
-                    <Spinner size="sm" />
+
                   </div>
                   <div className="flex items-center gap-2 [--radius:1.2rem]">
                     <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1 px-3">
@@ -185,24 +185,20 @@ const ChatWindow = ({ sessionId, onSessionCreated }) => {
                         : "bg-white text-black hover:bg-white/90"
                     }`}
                 >
-                  {isThinking ? (
-                    <Spinner size="sm" className="text-white/60" />
-                  ) : (
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2.5"
-                        d="M14 5l7 7m0 0l-7 7m7-7H3"
-                      ></path>
-                    </svg>
-                  )}
+                                        <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2.5"
+                      d="M14 5l7 7m0 0l-7 7m7-7H3"
+                    ></path>
+                  </svg>
                 </button>
               </div>
             </div>
