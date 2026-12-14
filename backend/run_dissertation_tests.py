@@ -195,9 +195,49 @@ def run_figure_5_12():
     print("=" * 78 + "\n")
 
 
+def run_figure_5_9():
+    print("=" * 78)
+    print("FIGURE 5.9: TEST CASE TC-06 - AUTONOMOUS INTENT CLASSIFICATION TRACES (§ 5.3.2.3)")
+    print("=" * 78)
+    print("Test Case ID  : TC-06")
+    print("Test Name     : Heuristic Fast-Path and Multi-Intent Query Routing")
+    print("Target Intents: ['sql', 'rag', 'hybrid', 'clarify']\n")
+    
+    import time
+    from agent.intent import classify_intent
+    
+    benchmark_queries = [
+        ("What was our total revenue last month?", "sql", "Quantitative numerical metric query"),
+        ("What is the company leave policy?", "rag", "Unstructured textual policy query"),
+        ("Compare our planned revenue in the company profile with actual sales.", "hybrid", "Dual-source structured vs document query"),
+        ("hello, can you help me?", "clarify", "Ambiguous / non-business conversational input"),
+    ]
+    
+    print(f"{'#':<3} | {'Query':<45} | {'Expected':<8} | {'Predicted':<9} | {'Latency':<8} | {'Status'}")
+    print("-" * 88)
+    
+    all_matched = True
+    for idx, (query, expected, desc) in enumerate(benchmark_queries, 1):
+        t0 = time.perf_counter()
+        predicted = classify_intent(query)
+        latency_ms = (time.perf_counter() - t0) * 1000
+        
+        status = "PASS" if predicted == expected else "FAIL"
+        if status == "FAIL":
+            all_matched = False
+            
+        print(f"{idx:<3} | {query[:45]:<45} | {expected:<8} | {predicted:<9} | {latency_ms:6.1f}ms | {status}")
+        
+    print("-" * 88)
+    print(f"Fast-Path Heuristic Latency Target : < 100 ms")
+    print(f"Overall Classification Accuracy    : {'100.0% (4/4 Correct)' if all_matched else 'Mismatch detected'}")
+    print(f"\nOUTCOME: {'TC-06 PASSED (Intent Routing Confirmed)' if all_matched else 'TC-06 FAILED'}")
+    print("=" * 78 + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate Terminal Outputs for Dissertation Chapter 5 Figures")
-    parser.add_argument("--figure", choices=["5.2", "5.6", "5.8", "5.12", "all"], default="all",
+    parser.add_argument("--figure", choices=["5.2", "5.6", "5.8", "5.9", "5.12", "all"], default="all",
                         help="Specify which figure output to display")
     args = parser.parse_args()
 
@@ -207,6 +247,8 @@ def main():
         run_figure_5_6()
     if args.figure in ["5.8", "all"]:
         run_figure_5_8()
+    if args.figure in ["5.9", "all"]:
+        run_figure_5_9()
     if args.figure in ["5.12", "all"]:
         run_figure_5_12()
 

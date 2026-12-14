@@ -1,16 +1,71 @@
 @import "tailwindcss";
 
+/* ── Design-token layer ────────────────────────────────────────────────────
+   Every surface colour is defined here as a CSS custom property so that the
+   dark / light switch only needs to override this one block.              */
+
+/* Dark theme (default) */
+:root,
+html.dark {
+  --bg:                 #191A1A;
+  --bg-elevated:        #1E1F1F;
+  --sidebar:            #202222;
+  --surface:            #1A1A1A;
+  --surface-hover:      #2B2D2D;
+  --border:             #2D2F2F;
+  --border-subtle:      #242424;
+  --border-input:       #4B5563;
+  --border-input-hover: #6B7280;
+  --text-primary:       #FFFFFF;
+  --text-muted:         rgba(255,255,255,0.60);
+  --text-faint:         rgba(255,255,255,0.35);
+  --accent:             #2c7eff;
+  --accent-muted:       rgba(44,126,255,0.15);
+  --input-bg:           #161818;
+  --badge-bg:           rgba(255,255,255,0.08);
+  color-scheme: dark;
+}
+
+/* Light theme */
+html.light {
+  --bg:                 #F4F5F7;
+  --bg-elevated:        #FFFFFF;
+  --sidebar:            #FFFFFF;
+  --surface:            #FFFFFF;
+  --surface-hover:      #F0F1F3;
+  --border:             #E2E4E9;
+  --border-subtle:      #EBEDF0;
+  --border-input:       #9CA3AF;
+  --border-input-hover: #6B7280;
+  --text-primary:       #111827;
+  --text-muted:         rgba(17,24,39,0.60);
+  --text-faint:         rgba(17,24,39,0.40);
+  --accent:             #2c7eff;
+  --accent-muted:       rgba(44,126,255,0.10);
+  --input-bg:           #FFFFFF;
+  --badge-bg:           rgba(0,0,0,0.05);
+  color-scheme: light;
+}
+
+/* Keep the legacy Tailwind arbitrary-value tokens working */
 @theme {
-  --color-perplexity-bg: #191A1A;
-  --color-perplexity-sidebar: #202222;
-  --color-perplexity-border: #2D2F2F;
-  --color-perplexity-hover: #2B2D2D;
+  --color-perplexity-bg:      var(--bg);
+  --color-perplexity-sidebar: var(--sidebar);
+  --color-perplexity-border:  var(--border);
+  --color-perplexity-hover:   var(--surface-hover);
 }
 
 @layer base {
+  html, body, #root {
+    min-height: 100%;
+    width: 100%;
+  }
+
   body {
-    @apply bg-[var(--color-perplexity-bg)] text-white font-sans antialiased overflow-hidden;
-    color-scheme: dark;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    @apply font-sans antialiased overflow-x-hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   :focus-visible {

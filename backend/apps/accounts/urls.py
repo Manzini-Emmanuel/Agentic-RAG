@@ -5,12 +5,18 @@ from .views import (
     RegisterView,
     CurrentUserView,
     AdminUserListView,
-    AdminUserDetailView
+    AdminUserDetailView,
+    ForgotPasswordView,
+    VerifyResetTokenView,
+    ResetPasswordView
 )
 
 urlpatterns = [
     path('login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('register/', RegisterView.as_view(), name='register'),
+    path('forgot-password/', ForgotPasswordView.as_view(), name='forgot_password'),
+    path('verify-reset-token/', VerifyResetTokenView.as_view(), name='verify_reset_token'),
+    path('reset-password/', ResetPasswordView.as_view(), name='reset_password'),
     path('refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('me/', CurrentUserView.as_view(), name='current_user'),
     path('admin/users/', AdminUserListView.as_view(), name='admin_user_list'),

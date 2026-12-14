@@ -11,32 +11,57 @@ const Login = () => {
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
     const [isPendingApproval, setIsPendingApproval] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const { login } = useAuth();
     const navigate = useNavigate();
 
+    const validateForm = () => {
+        const errors = {};
+        const trimmedIdentifier = identifier.trim();
+        if (!trimmedIdentifier) {
+            errors.identifier = 'Please enter your email or username.';
+        }
+        if (!password) {
+            errors.password = 'Please enter your password.';
+        }
+        setFieldErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setIsPendingApproval(false);
+
+        if (!validateForm()) return;
+
         setIsLoading(true);
 
         try {
-            await login(identifier, password);
+            await login(identifier.trim(), password);
             navigate('/');
         } catch (err) {
             console.error('Login error:', err);
-            const errorDetail =
+            const serverDetail =
                 err.response?.data?.detail ||
                 err.response?.data?.message ||
                 'Invalid credentials. Please verify your email/username and password.';
 
-            if (errorDetail.toLowerCase().includes('pending administrator approval') || err.response?.status === 403) {
+            const serverErrors = err.response?.data?.errors;
+            if (serverErrors) {
+                setFieldErrors({
+                    identifier: serverErrors.username || '',
+                    password: serverErrors.password || ''
+                });
+            }
+
+            if (serverDetail.toLowerCase().includes('pending administrator approval') || err.response?.status === 403) {
                 setIsPendingApproval(true);
             }
-            setError(errorDetail);
+            setError(serverDetail);
         } finally {
             setIsLoading(false);
         }
@@ -46,7 +71,7 @@ const Login = () => {
         <AuthLayout>
             <div className="text-center mb-8">
                 <h1 className="text-3xl font-semibold tracking-tight mb-2">Welcome back</h1>
-                <p className="text-sm text-white/60">
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                     Don't have an account yet?{' '}
                     <Link to="/register" className={linkClass}>
                         Sign up
@@ -62,7 +87,7 @@ const Login = () => {
                     <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                         <p className="font-semibold text-amber-300">Account pending approval</p>
-                        <p className="mt-0.5 text-white/70 leading-relaxed">
+                        <p className="mt-0.5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                             Your registration has been submitted. A system administrator must review and approve your account before you can log in.
                         </p>
                     </div>
@@ -77,7 +102,7 @@ const Login = () => {
                 </div>
             ) : null}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div>
                     <label htmlFor="identifier" className={labelClass}>
                         Email or username
@@ -87,53 +112,75 @@ const Login = () => {
                         id="identifier"
                         autoComplete="username"
                         value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                        required
-                        className={inputClass}
+                        onChange={(e) => {
+                            setIdentifier(e.target.value);
+                            if (fieldErrors.identifier) {
+                                setFieldErrors((prev) => ({ ...prev, identifier: '' }));
+                            }
+                        }}
+                        className={`${inputClass} ${fieldErrors.identifier ? '!border-red-500 focus:!border-red-500 focus:!ring-red-500/20' : ''}`}
+                        placeholder="you@company.com or username"
                     />
+                    {fieldErrors.identifier && (
+                        <p className="mt-1.5 text-xs text-red-400 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{fieldErrors.identifier}</span>
+                        </p>
+                    )}
                 </div>
 
                 <div>
                     <div className="flex items-center justify-between mb-1.5">
-                        <label htmlFor="password" className="text-sm font-medium text-white/80">
+                        <label htmlFor="password" className={labelClass} style={{ marginBottom: 0 }}>
                             Password
                         </label>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                alert('Please contact your system administrator to reset your credentials.')
-                            }
+                        <Link
+                            to="/forgot-password"
                             className={`${linkClass} text-sm cursor-pointer`}
                         >
                             Forgot password?
-                        </button>
+                        </Link>
                     </div>
-                    <div className="relative">
+                    <div className="relative mt-1.5">
                         <input
                             type={showPassword ? 'text' : 'password'}
                             id="password"
                             autoComplete="current-password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            className={`${inputClass} pr-11`}
+                            onChange={(e) => {
+                                setPassword(e.target.value);
+                                if (fieldErrors.password) {
+                                    setFieldErrors((prev) => ({ ...prev, password: '' }));
+                                }
+                            }}
+                            className={`${inputClass} pr-11 ${fieldErrors.password ? '!border-red-500 focus:!border-red-500 focus:!ring-red-500/20' : ''}`}
+                            placeholder="••••••••"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors p-1.5 rounded-md"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors p-1.5 rounded-md"
+                            style={{ color: 'var(--text-muted)' }}
+                            onMouseEnter={e => e.currentTarget.style.color = 'var(--text-primary)'}
+                            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                     </div>
+                    {fieldErrors.password && (
+                        <p className="mt-1.5 text-xs text-red-400 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{fieldErrors.password}</span>
+                        </p>
+                    )}
                 </div>
 
                 <div className="pt-2">
                     <button type="submit" disabled={isLoading} className={primaryButtonClass}>
                         {isLoading ? (
                             <span className="flex items-center justify-center gap-2">
-                                <Spinner data-icon="inline-start" className="text-black" />
+                                <Spinner data-icon="inline-start" className="text-white" />
                                 <span>Logging in…</span>
                             </span>
                         ) : (

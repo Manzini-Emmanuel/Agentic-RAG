@@ -12,7 +12,8 @@ const MessageBubble = ({ message, onFollowUpClick }) => {
       >
         {!isUser && (
           <div
-            className="flex-shrink-0 w-8 h-8 rounded-full bg-[#202222] border border-[#2D2F2F] flex items-center justify-center mt-1 text-emerald-400"
+            className="flex-shrink-0 w-8 h-8 rounded-full border flex items-center justify-center mt-1 text-emerald-400"
+            style={{ background: 'var(--sidebar)', borderColor: 'var(--border)' }}
             aria-hidden="true"
           >
             <Sparkles className="w-4 h-4" />
@@ -21,14 +22,15 @@ const MessageBubble = ({ message, onFollowUpClick }) => {
 
         <div className={`flex flex-col gap-2 ${isUser ? "items-end w-full" : "w-full min-w-0"}`}>
           {isUser ? (
-            <div className="bg-[#202222] text-white px-5 py-3 rounded-2xl rounded-tr-sm inline-block">
+            <div className="px-5 py-3 rounded-2xl rounded-tr-sm inline-block"
+                 style={{ background: 'var(--surface-hover)', color: 'var(--text-primary)' }}>
               <p className="sr-only">You said:</p>
               <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words font-medium">
                 {message.content}
               </p>
             </div>
           ) : (
-            <div className="w-full text-white pt-1">
+            <div className="w-full pt-1" style={{ color: 'var(--text-primary)' }}>
               <p className="sr-only">Assistant replied:</p>
               <MarkdownMessage content={message.content} />
             </div>

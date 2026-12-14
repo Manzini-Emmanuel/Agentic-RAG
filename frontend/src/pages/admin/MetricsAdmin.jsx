@@ -415,12 +415,6 @@ const MetricsAdmin = () => {
                     <div className="h-[260px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={daily_latency} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                                <defs>
-                                    <linearGradient id="colorMs" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#2c7eff" stopOpacity={0.35} />
-                                        <stop offset="95%" stopColor="#2c7eff" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#242424" vertical={false} />
                                 <XAxis dataKey="day" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} />
                                 <YAxis stroke="#555" tick={{ fill: '#888', fontSize: 11 }} axisLine={false} tickLine={false} unit="ms" />
@@ -428,7 +422,7 @@ const MetricsAdmin = () => {
                                     contentStyle={{ backgroundColor: '#1E1E1E', border: '1px solid #2A2A2A', borderRadius: '10px', color: '#fff' }}
                                     formatter={(v) => [`${v}ms`, 'Avg Latency']}
                                 />
-                                <Area type="monotone" dataKey="ms" name="Response Time" stroke="#2c7eff" strokeWidth={2.5} fillOpacity={1} fill="url(#colorMs)" />
+                                <Area type="monotone" dataKey="ms" name="Response Time" stroke="#2c7eff" strokeWidth={2.5} fill="#2c7eff" fillOpacity={0.15} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>

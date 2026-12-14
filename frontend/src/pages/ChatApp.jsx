@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import apiClient from "../api/client";
 import Sidebar from "../components/Sidebar";
 import ChatWindow from "../components/ChatWindow";
+import ThemeToggle from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 
 const DESKTOP_QUERY = "(min-width: 768px)";
@@ -62,7 +63,8 @@ function ChatApp() {
     user?.is_staff || user?.is_superuser || user?.role === "admin" || user?.role === "manager";
 
   return (
-    <div className="flex h-dvh w-full bg-[#191A1A] text-white overflow-hidden font-sans selection:bg-blue-500/30">
+    <div className="flex h-dvh w-full overflow-hidden font-sans selection:bg-blue-500/30"
+         style={{ background: 'var(--bg)', color: 'var(--text-primary)' }}>
       {/* Backdrop behind the drawer (phones only) */}
       {isSidebarOpen && (
         <div
@@ -103,6 +105,7 @@ function ChatApp() {
           </button>
 
           <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 min-w-0">
+            <ThemeToggle />
             {isAdmin && (
               <Link
                 to="/admin/users"

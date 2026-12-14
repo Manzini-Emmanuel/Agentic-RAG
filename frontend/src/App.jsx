@@ -1,9 +1,12 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import ChatApp from './pages/ChatApp';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Ingestion from './pages/Ingestion';
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +23,8 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
     const { user, loading } = useAuth();
     
     if (loading) return (
-        <div className="h-screen w-full bg-[#191A1A] flex flex-col items-center justify-center gap-4 text-white" role="status">
+        <div className="h-screen w-full flex flex-col items-center justify-center gap-4" role="status"
+             style={{ background: 'var(--bg)', color: 'var(--text-primary)' }}>
             <Spinner size="xl" className="text-[#2c7eff]" />
             <div className="flex items-center gap-2 [--radius:1.2rem]">
                 <Badge variant="outline" className="border-[#2c7eff]/30 bg-[#2c7eff]/10 text-white/90 gap-1.5 py-1.5 px-4">
@@ -44,11 +48,14 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
 
 function App() {
   return (
-    <AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
         <Router>
             <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route 
                     path="/" 
                     element={
@@ -80,7 +87,8 @@ function App() {
                 </Route>
             </Routes>
         </Router>
-    </AuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

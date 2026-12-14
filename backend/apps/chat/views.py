@@ -48,8 +48,20 @@ class ChatSessionViewSet(viewsets.ModelViewSet):
             result_payload = process_query(user_query=user_query, sme_id=sme_id, session_id=str(session.id))
             agent_response = result_payload.get('answer', '')
             
-            # Create assistant message
-            assistant_msg = ChatMessage.objects.create(session=session, role='assistant', content=agent_response)
+            # Create assistant message with metadata
+            assistant_msg = ChatMessage.objects.create(
+                session=session,
+                role='assistant',
+                content=agent_response,
+                metadata={
+                    'intent': result_payload.get('intent'),
+                    'sql_generated': result_payload.get('sql_generated'),
+                    'sources': result_payload.get('sources'),
+                    'confidence': result_payload.get('confidence'),
+                    'latency_ms': result_payload.get('latency_ms'),
+                    'follow_up': result_payload.get('follow_up'),
+                }
+            )
             
             # Update session title if first message
             if session.messages.count() == 2:
