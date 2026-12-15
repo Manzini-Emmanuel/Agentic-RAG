@@ -32,5 +32,6 @@ logs/
 downloads/
 media/
 backend/media/
+.ui-check/
 *.~lock.*
 .~lock.*
